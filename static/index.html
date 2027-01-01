@@ -3556,8 +3556,9 @@
       els.heroWind.textContent = now.wind_ms != null ? `${now.wind_ms}m/s ${dirToKo(now.wind_dir)}` : "-";
       els.heroSun.textContent = (d0.sunrise && d0.sunset) ? `☀️ ${d0.sunrise} · 🌙 ${d0.sunset}` : "-";
       els.heroAir.textContent = aq.available && aq.pm25_grade ? `초미세 ${aq.pm25_grade}` : "조회 중...";
-      if (!aq.available && spot && spot.lat != null && spot.lon != null) {
-        fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${spot.lat.toFixed(3)}&longitude=${spot.lon.toFixed(3)}&current=pm10,pm2_5`)
+      const _aqSpot = (data && data.spot) || SPOTS.find(s => s.id === state.selectedId);
+      if (!aq.available && _aqSpot && _aqSpot.lat != null && _aqSpot.lon != null) {
+        fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${_aqSpot.lat.toFixed(3)}&longitude=${_aqSpot.lon.toFixed(3)}&current=pm10,pm2_5`)
           .then(r => r.json())
           .then(j => {
             const c = j && j.current;

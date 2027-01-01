@@ -1,4 +1,4 @@
-const CACHE_NAME = "southsea-fishing-v23";
+const CACHE_NAME = "southsea-fishing-v24";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
