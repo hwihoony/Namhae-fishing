@@ -1844,14 +1844,14 @@
     }
 
     function weatherAtTs(ts) {
-      // Exact hourly within 150 min (covers past 00:00 near current time cleanly)
+      // Exact hourly within 240 min (covers past 00:00 near current time cleanly)
       if (hourlyPoints.length) {
         let best = null, bestDiff = Infinity;
         for (const hp of hourlyPoints) {
           const diff = Math.abs(hp.ts - ts);
           if (diff < bestDiff) { bestDiff = diff; best = hp; }
         }
-        if (best && bestDiff <= 150 * 60000) {
+        if (best && bestDiff <= 240 * 60000) {
           return { temp: best.temp_c, wind: best.wind_ms, pop: best.pop, exact: true };
         }
       }

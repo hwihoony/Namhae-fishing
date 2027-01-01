@@ -127,6 +127,40 @@ def cache_set(key, payload):
         return time.time()
 
 
+def calc_sun_times(lat, lon, date_str):
+    """Accurate pure-Python sunrise/sunset (KST HH:MM) for Korea."""
+    import math
+    from datetime import timedelta, timezone
+    dt = datetime.strptime(date_str, "%Y-%m-%d")
+    n = dt.timetuple().tm_yday
+    rad = math.pi / 180.0
+    deg = 180.0 / math.pi
+    def compute(is_sunrise):
+        lng_hour = lon / 15.0
+        t = n + ((6.0 if is_sunrise else 18.0) - lng_hour) / 24.0
+        M = (0.9856 * t) - 3.289
+        L = (M + (1.916 * math.sin(M * rad)) + (0.020 * math.sin(2 * M * rad)) + 282.634) % 360.0
+        RA = (math.atan(0.91764 * math.tan(L * rad)) * deg) % 360.0
+        RA += (math.floor(L / 90.0) * 90.0) - (math.floor(RA / 90.0) * 90.0)
+        RA /= 15.0
+        sin_dec = 0.39782 * math.sin(L * rad)
+        cos_dec = math.cos(math.asin(sin_dec))
+        cos_H = (math.cos(90.833 * rad) - (sin_dec * math.sin(lat * rad))) / (cos_dec * math.cos(lat * rad))
+        if cos_H > 1 or cos_H < -1:
+            return None
+        H = ((360.0 - math.acos(cos_H) * deg) if is_sunrise else (math.acos(cos_H) * deg)) / 15.0
+        T = H + RA - (0.06571 * t) - 6.622
+        UT = (T - lng_hour) % 24.0
+        kst = (UT + 9.0) % 24.0
+        hh = int(kst)
+        mm = int(round((kst - hh) * 60))
+        if mm == 60:
+            hh = (hh + 1) % 24
+            mm = 0
+        return f"{hh:02d}:{mm:02d}"
+    return compute(True), compute(False)
+
+
 def fetch_weather_metno(lat, lon):
     from datetime import timedelta, timezone
     kst = timezone(timedelta(hours=9))
@@ -195,6 +229,7 @@ def fetch_weather_metno(lat, lon):
             wd = WEEKDAY_KO[datetime.strptime(ds, "%Y-%m-%d").weekday()]
         except Exception:
             wd = ""
+        sr, ss = calc_sun_times(lat, lon, ds)
         days.append({
             "date": ds,
             "weekday": wd,
@@ -202,8 +237,8 @@ def fetch_weather_metno(lat, lon):
             "high_c": max(temps) if temps else None,
             "low_c": min(temps) if temps else None,
             "pop": max(pops) if pops else 0,
-            "sunrise": None,
-            "sunset": None,
+            "sunrise": sr,
+            "sunset": ss,
             "wind_ms": max(winds) if winds else None,
         })
 
