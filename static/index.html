@@ -2055,7 +2055,8 @@
       pushGoldenBand(bandStart, rangeEnd);
     }
 
-    const padSide = Math.max(120, Math.round((wrap.clientWidth || 320) / 2));
+    // Compact side padding so early-morning hours fill the entire Fold width cleanly with zero dead gap
+    const padSide = 20;
     wrap.innerHTML = `
       <div style="display:inline-flex;align-items:stretch;padding-left:${padSide}px;padding-right:${padSide}px;">
         <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="7일 조위·기온·풍속 곡선 그래프">
