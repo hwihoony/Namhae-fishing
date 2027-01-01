@@ -2382,14 +2382,15 @@
         wxHtml,
       ].filter(Boolean).join(` <span style="opacity:.45">·</span> `);
 
-      // Sync fish species highlight cards live to the scrolled tide-graph time!
-      const hourKey = `${dt.getFullYear()}-${dt.getMonth()+1}-${dt.getDate()}-${dt.getHours()}`;
+      // Sync fish species highlight cards live to the scrolled tide-graph time + EXACT graph wind!
+      const hourKey = `${dt.getFullYear()}-${dt.getMonth()+1}-${dt.getDate()}-${dt.getHours()}-${wxNow && wxNow.wind != null ? wxNow.wind : "n"}`;
       if (window._lastFishFocusKey !== hourKey) {
         window._lastFishFocusKey = hourKey;
         window._focusTs = ts;
+        window._focusWind = (wxNow && wxNow.wind != null) ? Number(wxNow.wind) : null;
         const _curSpot = SPOTS.find(s => s.id === state.selectedId);
         if (_curSpot && typeof renderSpotFishPhotos === "function") {
-          renderSpotFishPhotos(_curSpot, ts);
+          renderSpotFishPhotos(_curSpot, ts, window._focusWind);
         }
       }
     }
@@ -3085,7 +3086,7 @@
     return Number(p[0]) + Number(p[1]) / 60;
   }
 
-  function getSpeciesLiveFit(name, cond, overrideTs) {
+  function getSpeciesLiveFit(name, cond, overrideTs, overrideWind) {
     const targetMs = Number.isFinite(overrideTs) ? overrideTs : (Number.isFinite(window._focusTs) ? window._focusTs : Date.now());
     const now = new Date(targetMs);
     const curMonth = now.getMonth() + 1;
@@ -3101,13 +3102,13 @@
     const sr = hmToHour(d0.sunrise, 7.5);
     const ss = hmToHour(d0.sunset, 17.5);
 
-    // Pick forecast wind specifically for this scrolled timestamp!
-    let wind = null;
-    const hourly = cond && cond.weather && Array.isArray(cond.weather.hourly_7d) ? cond.weather.hourly_7d : [];
-    if (hourly.length) {
+    // Use EXACT wind value passed from the tide graph crosshair so numbers are ALWAYS 100% identical!
+    let wind = Number.isFinite(overrideWind) ? overrideWind : (Number.isFinite(window._focusWind) ? window._focusWind : null);
+    if (wind == null && cond && cond.weather && Array.isArray(cond.weather.hourly_7d)) {
       let best = null, bd = Infinity;
-      for (const hp of hourly) {
-        const hts = hp.full_time ? Date.parse(hp.full_time) : NaN;
+      for (const hp of cond.weather.hourly_7d) {
+        const rawT = String(hp.full_time || hp.time || "").replace(" ", "T");
+        const hts = rawT ? Date.parse(rawT.includes("+") || rawT.endsWith("Z") ? rawT : rawT + "+09:00") : NaN;
         if (!Number.isFinite(hts)) continue;
         const diff = Math.abs(hts - targetMs);
         if (diff < bd) { bd = diff; best = hp; }
@@ -3216,14 +3217,15 @@
     `;
   }
 
-  function renderSpotFishPhotos(spot, overrideTs) {
+  function renderSpotFishPhotos(spot, overrideTs, overrideWind) {
     const grid = document.getElementById("spotFishPhotoGrid");
     const note = document.getElementById("spotFishSeasonNote");
     if (!grid) return;
     const targetMs = Number.isFinite(overrideTs) ? overrideTs : (Number.isFinite(window._focusTs) ? window._focusTs : Date.now());
+    const useWind = Number.isFinite(overrideWind) ? overrideWind : (Number.isFinite(window._focusWind) ? window._focusWind : null);
     const tDt = new Date(targetMs);
     const curMonth = tDt.getMonth() + 1;
-    const timeTag = `${tDt.getMonth()+1}/${tDt.getDate()} ${String(tDt.getHours()).padStart(2,"0")}시 기준`;
+    const timeTag = `${tDt.getMonth()+1}/${tDt.getDate()} ${String(tDt.getHours()).padStart(2,"0")}시${useWind != null ? ` · ${useWind.toFixed(1)}m/s` : ""}`;
     const cond = window._latestCond || null;
 
     const rawSpecies = Array.isArray(spot.species) && spot.species.length
@@ -3237,7 +3239,7 @@
     if (note) note.textContent = `${timeTag} · ${unique.length}종`;
 
     const fits = {};
-    unique.forEach(nm => { fits[nm] = getSpeciesLiveFit(nm, cond, targetMs); });
+    unique.forEach(nm => { fits[nm] = getSpeciesLiveFit(nm, cond, targetMs, useWind); });
     unique.sort((a, b) => {
       const rank = f => (f.hot ? 0 : (f.windBad ? 1 : (f.cls === "fit-wait" ? 2 : 3)));
       return rank(fits[a]) - rank(fits[b]);
@@ -3308,7 +3310,7 @@
     );
 
     const cond = window._latestCond || null;
-    const fit = getSpeciesLiveFit(name, cond, window._focusTs);
+    const fit = getSpeciesLiveFit(name, cond, window._focusTs, window._focusWind);
     const slotTableHtml = buildSpeciesSlotTable(name, cond);
 
     document.getElementById("fishModalName").textContent = name;
