@@ -260,20 +260,50 @@ def fetch_weather_metno(lat, lon):
         "hourly_7d": hourly_7d,
         "days": days,
         "attribution": "MET Norway",
-        "air_quality": {
-            "available": False,
-            "station": None,
-            "pm10": None,
-            "pm10_grade": None,
-            "pm25": None,
-            "pm25_grade": None,
-            "attribution": "",
-        },
+        "air_quality": fetch_air_quality_safe(lat, lon),
     }
 
 
+def fetch_air_quality_safe(lat, lon):
+    """Fetch PM10/PM2.5 from Open-Meteo Air Quality API with safe fallback."""
+    empty = {
+        "available": False,
+        "station": None,
+        "pm10": None,
+        "pm10_grade": None,
+        "pm25": None,
+        "pm25_grade": None,
+        "attribution": "",
+    }
+    try:
+        aq_url = (
+            f"https://air-quality-api.open-meteo.com/v1/air-quality"
+            f"?latitude={lat:.4f}&longitude={lon:.4f}&current=pm10,pm2_5"
+        )
+        req = urllib.request.Request(aq_url, headers={"User-Agent": "NamhaeFishingApp/1.0"})
+        with urllib.request.urlopen(req, timeout=6) as resp:
+            cur = json.loads(resp.read().decode("utf-8")).get("current") or {}
+        pm10 = cur.get("pm10")
+        pm25 = cur.get("pm2_5")
+        if pm10 is None and pm25 is None:
+            return empty
+        pm10_r = round(float(pm10)) if pm10 is not None else None
+        pm25_r = round(float(pm25)) if pm25 is not None else None
+        return {
+            "available": True,
+            "station": "주변 대기",
+            "pm10": pm10_r,
+            "pm10_grade": grade_pm10(pm10_r),
+            "pm25": pm25_r,
+            "pm25_grade": grade_pm25(pm25_r),
+            "attribution": "Open-Meteo Air Quality",
+        }
+    except Exception:
+        return empty
+
+
 def fetch_weather(lat, lon):
-    key = f"wx7_om:{lat:.4f},{lon:.4f}"
+    key = f"wx7_v2:{lat:.4f},{lon:.4f}"
     cached, ts = cache_get(key, WEATHER_TTL)
     if cached:
         return cached, ts, None
