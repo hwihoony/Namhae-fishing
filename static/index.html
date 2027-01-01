@@ -1209,6 +1209,75 @@
     min-width: 0;
     max-width: 100%;
   }
+  .detail-left-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+  .fish-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .fish-photo-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 12px 10px 10px;
+    border-radius: 14px;
+    background: #F4F6F9;
+    border: 1px solid rgb(0 0 0 / .04);
+    cursor: pointer;
+    transition: transform .12s ease;
+  }
+  .fish-photo-tile:active { transform: scale(.97); }
+  .fish-photo-img-wrap {
+    width: 100%;
+    height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .fish-photo-img {
+    max-width: 92%;
+    max-height: 72px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+  .fish-photo-foot {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .fish-photo-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #111214;
+    white-space: nowrap;
+  }
+  .fish-photo-badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #E5E7EB;
+    color: #4B5563;
+    white-space: nowrap;
+  }
+  .fish-photo-badge.peak {
+    background: #2563EB;
+    color: #FFFFFF;
+  }
+  @media (prefers-color-scheme: dark) {
+    .fish-photo-tile {
+      background: rgba(255,255,255,.92);
+    }
+  }
   .back-to-map-bar {
     display: flex;
     align-items: center;
@@ -1362,13 +1431,24 @@
     </div>
 
     <!-- Recommended fishing time -->
-    <div class="card">
-      <h3 class="section-title">
-        <span>추천 출조 시간</span>
-        <span class="section-note" id="recNote">물때·일출몰·바람 기준</span>
-      </h3>
-      <div id="recContainer" class="loading-text">추천 시간을 계산하는 중이에요...</div>
-      <div class="attr">간조·만조 전후(초들물·초날물), 일출·일몰, 풍속(m/s)을 조합한 참고 안내예요. 실제 조황·안전은 현장 기상을 꼭 확인하세요.</div>
+    <div class="detail-left-stack">
+      <div class="card">
+        <h3 class="section-title">
+          <span>추천 출조 시간</span>
+          <span class="section-note" id="recNote">물때·일출몰·바람 기준</span>
+        </h3>
+        <div id="recContainer" class="loading-text">추천 시간을 계산하는 중이에요...</div>
+        <div class="attr">간조·만조 전후(초들물·초날물), 일출·일몰, 풍속(m/s)을 조합한 참고 안내예요. 실제 조황·안전은 현장 기상을 꼭 확인하세요.</div>
+      </div>
+
+      <div class="card" id="spotFishPhotoCard">
+        <h3 class="section-title">
+          <span>이 포인트 주요 어종</span>
+          <span class="section-note" id="spotFishSeasonNote">1월 주력</span>
+        </h3>
+        <div class="fish-photo-grid" id="spotFishPhotoGrid"></div>
+        <div class="attr">어종 카드를 누르면 아래 도감(채비·미끼·금어기)으로 이동해요.</div>
+      </div>
     </div>
 
     <!-- Tide section -->
@@ -2744,6 +2824,80 @@
     });
   })();
 
+  const FISH_IMG_MAP = {
+    "감성돔": "/fish/gamseongdom.jpg",
+    "볼락": "/fish/bollak.jpg",
+    "전갱이": "/fish/jeongaengi.jpg",
+    "학꽁치": "/fish/hakggongchi.jpg",
+    "갑오징어": "/fish/gapojingeo.jpg",
+    "노래미": "/fish/noraemi.jpg",
+    "돌돔": "/fish/doldom.jpg",
+    "참돔": "/fish/chamdom.jpg",
+    "고등어": "/fish/godeungeo.jpg",
+    "갈치": "/fish/galchi.jpg",
+    "칼치": "/fish/galchi.jpg",
+    "삼치": "/fish/samchi.jpg",
+    "방어": "/fish/bangeo.jpg",
+    "우럭": "/fish/ureok.jpg",
+    "조피볼락": "/fish/ureok.jpg",
+    "쥐치": "/fish/jwichi.jpg",
+    "말쥐치": "/fish/jwichi.jpg",
+    "문어": "/fish/muneo.jpg",
+    "참문어": "/fish/muneo.jpg",
+    "무늬오징어": "/fish/munui.jpg",
+  };
+
+  function renderSpotFishPhotos(spot) {
+    const grid = document.getElementById("spotFishPhotoGrid");
+    const note = document.getElementById("spotFishSeasonNote");
+    if (!grid) return;
+    const curMonth = new Date().getMonth() + 1;
+    if (note) note.textContent = `${curMonth}월 주력 우선`;
+
+    const rawSpecies = Array.isArray(spot.species) && spot.species.length
+      ? spot.species
+      : ["감성돔", "볼락", "전갱이", "학꽁치", "갑오징어", "노래미"];
+
+    const fallback = ["감성돔", "볼락", "학꽁치", "전갱이", "갑오징어", "노래미", "우럭", "고등어", "참돔", "돌돔"];
+    const unique = [];
+    for (const nm of rawSpecies.concat(fallback)) {
+      if (FISH_IMG_MAP[nm] && !unique.includes(nm)) unique.push(nm);
+      if (unique.length >= 6) break;
+    }
+
+    unique.sort((a, b) => {
+      const sa = SPECIES_SEASONS[a];
+      const sb = SPECIES_SEASONS[b];
+      const pa = sa && sa.peak.includes(curMonth) ? 0 : 1;
+      const pb = sb && sb.peak.includes(curMonth) ? 0 : 1;
+      return pa - pb;
+    });
+
+    grid.innerHTML = unique.map(nm => {
+      const s = SPECIES_SEASONS[nm];
+      const isPeak = s && s.peak.includes(curMonth);
+      const badgeText = isPeak ? `${curMonth}월 주력` : (s ? s.label : "남해권");
+      return `
+        <button type="button" class="fish-photo-tile" data-fish="${esc(nm)}">
+          <div class="fish-photo-img-wrap">
+            <img class="fish-photo-img" src="${FISH_IMG_MAP[nm]}" alt="${esc(nm)}" loading="lazy">
+          </div>
+          <div class="fish-photo-foot">
+            <span class="fish-photo-name">${esc(nm)}</span>
+            <span class="fish-photo-badge ${isPeak ? "peak" : ""}">${esc(badgeText)}</span>
+          </div>
+        </button>
+      `;
+    }).join("");
+
+    grid.querySelectorAll(".fish-photo-tile").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const gCard = document.getElementById("fishGuideCard") || document.getElementById("regCard");
+        if (gCard) gCard.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  }
+
   function renderStaticDetail(spot) {
     const curM = getCurrentMonth();
     const sortedSp = sortSpeciesBySeason(spot.species || []);
@@ -2762,6 +2916,7 @@
       <div class="fact-box" style="grid-column: 1 / -1;"><div class="fact-label">편의시설 안내</div><div class="fact-val">${esc(spot.facilities || "-")}</div></div>
     `;
     els.spotTip.textContent = spot.tip || "";
+    renderSpotFishPhotos(spot);
     els.spotAddrShort.textContent = spot.city;
     els.spotAddrFull.textContent = spot.address || spot.place_name || "";
     els.mapOpenLink.href = spot.maps_url || "#";
