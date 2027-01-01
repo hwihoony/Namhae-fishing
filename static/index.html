@@ -3518,7 +3518,20 @@
       els.heroTemp.textContent = now.temp_c != null ? `${now.temp_c}°` : "--°";
       els.heroWind.textContent = now.wind_ms != null ? `${now.wind_ms}m/s ${dirToKo(now.wind_dir)}` : "-";
       els.heroSun.textContent = (d0.sunrise && d0.sunset) ? `☀️ ${d0.sunrise} · 🌙 ${d0.sunset}` : "-";
-      els.heroAir.textContent = aq.available && aq.pm25_grade ? `초미세 ${aq.pm25_grade}` : "미확인";
+      els.heroAir.textContent = aq.available && aq.pm25_grade ? `초미세 ${aq.pm25_grade}` : "조회 중...";
+      if (!aq.available && spot && spot.lat != null && spot.lon != null) {
+        fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${spot.lat.toFixed(3)}&longitude=${spot.lon.toFixed(3)}&current=pm10,pm2_5`)
+          .then(r => r.json())
+          .then(j => {
+            const c = j && j.current;
+            if (!c || (c.pm2_5 == null && c.pm10 == null)) { els.heroAir.textContent = "미확인"; return; }
+            const p25 = c.pm2_5 != null ? Math.round(c.pm2_5) : null;
+            const p10 = c.pm10 != null ? Math.round(c.pm10) : null;
+            const g25 = p25 == null ? "" : (p25 <= 15 ? "좋음" : p25 <= 35 ? "보통" : p25 <= 75 ? "나쁨" : "매우나쁨");
+            els.heroAir.textContent = p25 != null ? `초미세 ${g25} (${p25})` : `미세 ${p10}`;
+          })
+          .catch(() => { els.heroAir.textContent = "미확인"; });
+      }
       els.wxUpdated.textContent = data.weather_updated ? `${data.weather_updated} 기준` : "실시간";
 
       const hoursHtml = (wx.hours || []).map(h => {
