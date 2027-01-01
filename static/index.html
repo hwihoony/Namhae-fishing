@@ -2899,7 +2899,7 @@
       const aq = wx.air_quality || {};
       els.heroTemp.textContent = now.temp_c != null ? `${now.temp_c}°` : "--°";
       els.heroWind.textContent = now.wind_ms != null ? `${now.wind_ms}m/s ${dirToKo(now.wind_dir)}` : "-";
-      els.heroSun.textContent = (d0.sunrise && d0.sunset) ? `${d0.sunrise} / ${d0.sunset}` : "-";
+      els.heroSun.textContent = (d0.sunrise && d0.sunset) ? `☀️ ${d0.sunrise} · 🌙 ${d0.sunset}` : "-";
       els.heroAir.textContent = aq.available && aq.pm25_grade ? `초미세 ${aq.pm25_grade}` : "미확인";
       els.wxUpdated.textContent = data.weather_updated ? `${data.weather_updated} 기준` : "실시간";
 
