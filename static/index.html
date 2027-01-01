@@ -1,0 +1,3127 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>남해 방파제 포인트</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --high: #D94848;
+    --low: #2563EB;
+    --good: #15803D;
+    --warn: #B45309;
+    --bad: #B91C1C;
+    --radius-card: 20px;
+    --radius-inner: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --high: #F87171;
+      --low: #60A5FA;
+      --good: #4ADE80;
+      --warn: #FBBF24;
+      --bad: #F87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    padding: max(14px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
+  }
+  .shell {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 860px) {
+    .shell {
+      grid-template-columns: minmax(340px, 410px) minmax(0, 1fr);
+      align-items: start;
+      gap: 18px;
+    }
+    .left-col {
+      position: sticky;
+      top: 14px;
+    }
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 2px 2px 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .brand img {
+    width: 32px;
+    height: 32px;
+    flex: none;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .icon-btn {
+    appearance: none;
+    border: 0;
+    background: var(--card);
+    color: var(--text);
+    height: 40px;
+    min-width: 40px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .icon-btn:active { transform: scale(.97); }
+  .glyph {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+
+  /* Search & Filter */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 16px;
+    min-width: 0;
+  }
+  .search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-wrap .glyph {
+    position: absolute;
+    left: 14px;
+    color: var(--quiet);
+    pointer-events: none;
+  }
+  .search-input {
+    appearance: none;
+    width: 100%;
+    height: 44px;
+    border: 0;
+    border-radius: var(--radius-inner);
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    padding: 0 38px 0 40px;
+    outline: none;
+  }
+  .search-input::placeholder { color: var(--faint); }
+  .search-input:focus { box-shadow: 0 0 0 2px var(--key); }
+  .search-clear {
+    position: absolute;
+    right: 4px;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--quiet);
+    width: 36px;
+    height: 36px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .search-clear.show { display: inline-flex; }
+
+  .chip-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 10px 0 2px;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip {
+    appearance: none;
+    border: 0;
+    flex: none;
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .chip:active { transform: scale(.97); }
+  .chip.active {
+    background: var(--key);
+    color: var(--on-key);
+    font-weight: 600;
+  }
+
+  /* Hero Backdrop Card (one backdrop) */
+  .hero {
+    background: #14181F url(_platform/backdrops/e4.jpg) center / cover;
+    color: #FFFFFF;
+    border-radius: var(--radius-card);
+    padding: 18px;
+    overflow: hidden;
+  }
+  .hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .hero-name {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .hero-sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: rgb(255 255 255 / .74);
+  }
+  .hero-refresh {
+    appearance: none;
+    border: 0;
+    background: rgb(255 255 255 / .14);
+    color: #FFFFFF;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    flex: none;
+  }
+  .hero-refresh:active { transform: scale(.96); }
+  .hero-main {
+    margin-top: 16px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .hero-mul {
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .hero-mul small {
+    font-size: 14px;
+    font-weight: 500;
+    color: rgb(255 255 255 / .74);
+    margin-left: 6px;
+  }
+  .hero-temp {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .hero-stats {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .hero-stat {
+    background: rgb(255 255 255 / .12);
+    border-radius: var(--radius-inner);
+    padding: 10px 10px 9px;
+    min-width: 0;
+  }
+  .hero-stat-label {
+    font-size: 11px;
+    color: rgb(255 255 255 / .72);
+  }
+  .hero-stat-val {
+    margin-top: 3px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tide-live {
+    margin-top: 14px;
+    background: rgb(255 255 255 / .12);
+    border-radius: var(--radius-inner);
+    padding: 11px 12px;
+  }
+  .tide-live-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .tide-live-clock {
+    font-size: 12px;
+    font-weight: 500;
+    color: rgb(255 255 255 / .78);
+  }
+  .tide-bar-track {
+    margin-top: 8px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / .2);
+    overflow: hidden;
+  }
+  .tide-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: #FFFFFF;
+    transition: width 240ms ease-out;
+  }
+  .tide-live-meta {
+    margin-top: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: rgb(255 255 255 / .82);
+  }
+  .tide-chart-stage {
+    position: relative;
+    margin-top: 10px;
+  }
+  .tide-focus-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    overflow: hidden;
+    height: 30px;
+    gap: 6px;
+    background: rgb(255 255 255 / .16);
+    border: 1px solid rgb(255 255 255 / .24);
+    border-radius: 10px;
+    padding: 0 10px;
+    margin-bottom: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #FFFFFF;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-golden-badge {
+    display: none;
+    background: #FDE047;
+    color: #111214;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    line-height: 1.2;
+  }
+  .hero-golden-badge.show { display: inline-flex; align-items: center; }
+  .tide-focus-wind.warn { color: #FDE68A; }
+  .tide-focus-wind.bad { color: #FCA5A5; }
+  .tide-crosshair-wrap {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .tide-crosshair-line {
+    position: absolute;
+    left: 50%;
+    top: 16px;
+    bottom: 2px;
+    width: 1.5px;
+    transform: translateX(-50%);
+    background: rgb(253 230 138 / .92);
+    box-shadow: 0 0 6px rgb(253 230 138 / .48);
+    pointer-events: none;
+    z-index: 6;
+  }
+  .tide-chart-wrap {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .tide-chart-wrap::-webkit-scrollbar { display: none; }
+  .tide-chart-wrap svg {
+    height: 176px;
+    display: block;
+  }
+
+  /* Spot List */
+  .list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2px 6px;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .spot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 360px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .spot-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 12px;
+    min-height: 56px;
+    border-radius: var(--radius-inner);
+    background: transparent;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 120ms ease-out;
+  }
+  .spot-row:hover { background: var(--fill); }
+  .spot-row:active { transform: scale(.985); }
+  .spot-row.selected {
+    background: var(--fill);
+  }
+  .spot-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .spot-title {
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .spot-meta {
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--quiet);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .spot-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--quiet);
+    background: var(--card);
+    padding: 2px 7px;
+    border-radius: 999px;
+    flex: none;
+  }
+  .spot-row.selected .spot-tag {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .dist-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--low);
+    margin-left: auto;
+    flex: none;
+  }
+  .geo-btn {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    flex: none;
+    transition: transform 120ms ease-out;
+  }
+  .geo-btn:active { transform: scale(.97); }
+  .geo-btn.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  /* Recommended fishing windows */
+  .rec-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rec-item {
+    background: var(--fill);
+    border-radius: var(--radius-inner);
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .rec-time {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .rec-reason {
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .rec-badge {
+    flex: none;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--good);
+  }
+  .rec-badge.warn { color: var(--warn); }
+  .rec-badge.bad { color: var(--bad); }
+
+  /* Regulation table */
+  .reg-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 360px;
+    overflow-y: auto;
+    margin-top: 10px;
+  }
+  .reg-row {
+    background: var(--fill);
+    border-radius: var(--radius-inner);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .reg-name {
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .reg-sub {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .closed-pill {
+    font-size: 11px;
+    font-weight: 700;
+    color: #FFFFFF;
+    background: var(--bad);
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .reg-size {
+    font-size: 13px;
+    font-weight: 700;
+    text-align: right;
+    flex: none;
+    white-space: nowrap;
+  }
+  .fav-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--faint);
+    width: 44px;
+    height: 44px;
+    margin: -8px -8px -8px 0;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex: none;
+  }
+  .fav-btn.on { color: #F59E0B; }
+  .fav-btn:active { transform: scale(.9); }
+
+  /* Sections in detail */
+  .section-title {
+    margin: 0 0 10px;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .section-note {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--quiet);
+  }
+
+  /* Tide Table */
+  .tide-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tide-day {
+    background: var(--fill);
+    border-radius: var(--radius-inner);
+    padding: 12px;
+  }
+  .tide-day-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .tide-day-head .sub {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--quiet);
+  }
+  .tide-events {
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .tide-ev-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .tide-ev-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .tide-ev-label.high { color: var(--high); }
+  .tide-ev-label.low { color: var(--low); }
+  .tide-ev {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .tide-ev small {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--quiet);
+    margin-left: 3px;
+  }
+
+  /* Weather hourly strip */
+  .hour-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+  .hour-strip::-webkit-scrollbar { display: none; }
+  .hour-tile {
+    flex: none;
+    min-width: 70px;
+    background: var(--fill);
+    border-radius: var(--radius-inner);
+    padding: 8px 8px 10px;
+    text-align: center;
+  }
+  .hour-date {
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 2px;
+    color: var(--quiet);
+    white-space: nowrap;
+  }
+  .hour-time { font-size: 11px; color: var(--quiet); }
+  .hour-temp { margin-top: 4px; font-size: 15px; font-weight: 700; }
+  .hour-wind { margin-top: 3px; font-size: 11px; font-weight: 600; color: var(--quiet); }
+  .hour-wind.warn { color: var(--warn); }
+  .hour-wind.bad { color: var(--bad); }
+  .hour-pop { margin-top: 2px; font-size: 11px; color: var(--low); }
+
+  /* 5-day forecast */
+  .day-list {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .day-row {
+    display: grid;
+    grid-template-columns: 96px 1fr 64px 66px;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    font-size: 13px;
+  }
+  .day-name { font-weight: 600; white-space: nowrap; }
+  .day-cond { color: var(--quiet); font-size: 12px; }
+  .day-wind { text-align: right; font-size: 12px; color: var(--quiet); }
+  .day-temp { text-align: right; font-weight: 600; }
+
+  /* Air quality & info facts */
+  .fact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .fact-box {
+    background: var(--fill);
+    border-radius: var(--radius-inner);
+    padding: 11px 12px;
+  }
+  .fact-label {
+    font-size: 11px;
+    color: var(--quiet);
+  }
+  .fact-val {
+    margin-top: 4px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .species-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .species-pill {
+    background: var(--fill);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .species-pill.in-season {
+    background: var(--blue-bg);
+    color: var(--blue-tx);
+    font-weight: 700;
+  }
+  .species-pill.off-season {
+    opacity: .62;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .species-season-tag {
+    font-size: 10.5px;
+    font-weight: 500;
+    opacity: .78;
+    margin-left: 4px;
+  }
+  .season-note {
+    width: 100%;
+    font-size: 11px;
+    color: var(--quiet);
+    margin-top: 2px;
+  }
+  .tip-text {
+    margin: 10px 0 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--quiet);
+  }
+
+  /* Map */
+  .pin-map-box {
+    background: var(--fill);
+    border-radius: var(--radius-inner);
+    padding: 8px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .pin-map-controls {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scrollbar-width: none;
+  }
+  .pin-map-controls::-webkit-scrollbar { display: none; }
+  .pin-zoom-btn {
+    appearance: none;
+    border: 0;
+    flex: none;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pin-zoom-btn.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .slippy-wrap {
+    position: relative;
+    width: 100%;
+    height: 290px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #CFE3F5;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+  }
+  .slippy-wrap:active { cursor: grabbing; }
+  .slippy-tiles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .slippy-tiles img {
+    position: absolute;
+    width: 256px;
+    height: 256px;
+    max-width: none;
+    image-rendering: auto;
+    pointer-events: none;
+  }
+  .slippy-pins {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .map-pin-el {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    cursor: pointer;
+    z-index: 2;
+    padding: 8px;
+    margin: -8px;
+  }
+  .map-pin-el.selected { z-index: 10; }
+  .map-pin-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: #2563EB;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 1px 4px rgb(0 0 0 / .35);
+    display: block;
+  }
+  .map-pin-el.dim .map-pin-dot {
+    width: 7px;
+    height: 7px;
+    background: #94A3B8;
+    opacity: .65;
+  }
+  .map-pin-el.selected .map-pin-dot {
+    width: 14px;
+    height: 14px;
+    background: #F59E0B;
+    border: 2.5px solid #FFFFFF;
+    box-shadow: 0 0 0 4px rgb(245 158 11 / .28), 0 2px 8px rgb(0 0 0 / .35);
+  }
+  .map-pin-label {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    transform: translate(-50%, 3px);
+    background: rgb(17 18 20 / .84);
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    padding: 2px 6px;
+    border-radius: 5px;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 1px 3px rgb(0 0 0 / .25);
+  }
+  .map-pin-el.selected .map-pin-label {
+    background: #111214;
+    color: #FDE68A;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .slippy-zoom-ctrls {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .slippy-zbtn {
+    appearance: none;
+    border: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgb(255 255 255 / .94);
+    color: #111214;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgb(0 0 0 / .18);
+    cursor: pointer;
+  }
+  .slippy-zbtn:active { transform: scale(.94); }
+  .slippy-attr {
+    position: absolute;
+    left: 6px;
+    bottom: 4px;
+    z-index: 20;
+    font-size: 9px;
+    background: rgb(255 255 255 / .78);
+    color: #111214;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .slippy-attr a { color: inherit; text-decoration: none; }
+  .pin-map-selected {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--quiet);
+    padding: 0 2px;
+  }
+  .map-frame {
+    width: 100%;
+    height: 220px;
+    border: 0;
+    border-radius: var(--radius-inner);
+    background: var(--fill);
+    display: block;
+  }
+  .map-meta {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .link-btn {
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+    background: var(--fill);
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 36px;
+  }
+
+  /* Log */
+  .log-form {
+    display: grid;
+    grid-template-columns: 1fr 78px;
+    gap: 8px;
+  }
+  .log-input {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    border-radius: var(--radius-inner);
+    height: 44px;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    min-width: 0;
+  }
+  .log-input:focus { box-shadow: 0 0 0 2px var(--key); }
+  .log-submit {
+    appearance: none;
+    border: 0;
+    background: var(--key);
+    color: var(--on-key);
+    border-radius: var(--radius-inner);
+    height: 44px;
+    padding: 0 14px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .log-submit:active { transform: scale(.97); }
+  .log-list {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .log-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--fill);
+    border-radius: var(--radius-inner);
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .log-item-meta { color: var(--quiet); font-size: 12px; margin-top: 2px; }
+  .log-del {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--quiet);
+    width: 36px;
+    height: 36px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .attr {
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--quiet);
+    line-height: 1.5;
+  }
+  .attr a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .prompt-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    height: 48px;
+    border-radius: var(--radius-inner);
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 120ms ease-out;
+  }
+  .prompt-cta:active { transform: scale(.98); }
+
+  .empty {
+    text-align: center;
+    padding: 20px 10px;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .loading-text {
+    font-size: 13px;
+    color: var(--quiet);
+    padding: 8px 0;
+  }
+
+  /* 2-mode fullscreen map <-> detail navigation */
+  body.view-map {
+    overflow: hidden;
+  }
+  body.view-map .shell {
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+    height: 100dvh;
+    padding: 8px 8px env(safe-area-inset-bottom, 8px);
+    gap: 8px;
+    overflow: hidden;
+  }
+  body.view-map .left-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    overflow: hidden;
+  }
+  body.view-map .right-col {
+    display: none;
+  }
+  body.view-map .topbar {
+    padding: 2px 4px;
+    flex-shrink: 0;
+  }
+  body.view-map .search-card {
+    flex-shrink: 0;
+    padding: 10px 12px;
+  }
+  body.view-map .map-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 6px;
+  }
+  body.view-map .pin-map-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    margin: 0;
+  }
+  body.view-map .pin-map-controls {
+    flex-shrink: 0;
+  }
+  body.view-map .slippy-wrap {
+    flex: 1;
+    height: auto !important;
+    min-height: 260px;
+  }
+  body.view-map .pin-map-selected {
+    flex-shrink: 0;
+  }
+
+  body.view-detail .shell {
+    display: flex;
+    flex-direction: column;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 10px 12px calc(28px + env(safe-area-inset-bottom, 0px));
+  }
+  body.view-detail .left-col {
+    display: none;
+  }
+  body.view-detail .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .back-to-map-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .back-to-map-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgb(0 0 0 / .06);
+  }
+  .back-to-map-btn:active {
+    transform: scale(.97);
+  }
+</style>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1976d2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="남해 방파제">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+</head>
+<body class="view-map">
+<div class="shell">
+  <!-- Left column: Header, Search, Filters, Spot List -->
+  <div class="col left-col">
+    <div class="topbar">
+      <div class="brand">
+        <img src="/icon-192.png" alt="">
+        <h1>남해 방파제</h1>
+      </div>
+      <span class="section-note" id="totalCount">90곳</span>
+    </div>
+
+    <div class="card search-card">
+      <div class="search-wrap">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
+        <input id="searchInput" class="search-input" type="search" placeholder="포인트, 지역, 어종 검색 (예: 감성돔, 거제)">
+        <button id="clearSearch" class="search-clear" type="button" aria-label="검색어 지우기">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+        </button>
+      </div>
+      <div class="chip-row" id="seaChips"></div>
+      <div class="chip-row" id="typeChips" style="padding-top:6px;"></div>
+      <div id="searchResultsWrap" style="display:none;margin-top:10px;">
+        <div class="list-head" style="padding-bottom:6px;">
+          <span id="listSummary">검색 결과</span>
+          <button id="geoSortBtn" class="geo-btn" type="button">
+            <svg class="glyph" style="width:14px;height:14px;" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>
+            내 주변 순
+          </button>
+        </div>
+        <div class="spot-list" id="spotList" style="max-height:190px;"></div>
+      </div>
+    </div>
+
+    <!-- Real Interactive OSM Slippy Map at the top (no vertical scrolling list!) -->
+    <div class="card map-card" style="padding:10px;">
+      <div class="pin-map-box" style="margin-bottom:0;">
+        <div class="pin-map-controls" id="pinZoomBar"></div>
+        <div class="slippy-wrap" id="slippyWrap" style="height:310px;">
+          <div class="slippy-tiles" id="slippyTiles"></div>
+          <div class="slippy-pins" id="slippyPins"></div>
+          <div class="slippy-zoom-ctrls">
+            <button type="button" class="slippy-zbtn" id="mapZoomIn" aria-label="지도 확대">+</button>
+            <button type="button" class="slippy-zbtn" id="mapZoomOut" aria-label="지도 축소">−</button>
+          </div>
+          <div class="slippy-attr">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</div>
+        </div>
+        <div class="pin-map-selected">
+          <span id="pinMapInfo">핀을 눌러 포인트를 선택해 보세요</span>
+          <span id="pinMapCount">90곳</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right column: Hero + Conditions + Map + Info + Log -->
+  <div class="col right-col" id="detailCol">
+    <div class="back-to-map-bar">
+      <button type="button" class="back-to-map-btn" id="backToMapBtn">← 지도로 돌아가기</button>
+      <span class="section-note" id="detailSpotCount">90곳</span>
+    </div>
+    <div class="hero" id="heroCard">
+      <div class="hero-top">
+        <div>
+          <h2 class="hero-name" id="heroName">거제 지세포 방파제</h2>
+          <p class="hero-sub" style="display:flex;align-items:center;gap:6px;min-height:19px;">
+            <span id="heroSub">남해 · 거제 · 방파제</span>
+            <span id="heroGoldenBadge" class="hero-golden-badge"></span>
+          </p>
+        </div>
+        <button class="hero-refresh" id="refreshBtn" type="button">
+          <svg class="glyph" style="width:14px;height:14px;" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
+          새로고침
+        </button>
+      </div>
+      <div class="hero-main">
+        <div class="hero-mul" id="heroMul">불러오는 중<small id="heroLunar"></small></div>
+        <div class="hero-temp" id="heroTemp">--°</div>
+      </div>
+      <div class="tide-live" id="tideLiveBox" style="display:none;">
+        <div class="tide-live-top">
+          <span id="tideLiveState">현재 물때 계산 중</span>
+          <span class="tide-live-clock" id="tideLiveClock"></span>
+        </div>
+        <div class="tide-bar-track">
+          <div class="tide-bar-fill" id="tideBarFill" style="width:0%;"></div>
+        </div>
+        <div class="tide-live-meta">
+          <span id="tideLivePrev"></span>
+          <span id="tideLiveNext"></span>
+        </div>
+        <div class="tide-chart-stage">
+          <div class="tide-focus-bar" id="tideFocusBar">가운데 선을 맞춰 좌우로 밀어 보세요</div>
+          <div class="tide-crosshair-wrap">
+            <div class="tide-crosshair-line" aria-hidden="true"></div>
+            <div class="tide-chart-wrap" id="tideChartWrap"></div>
+          </div>
+          <div style="margin-top:4px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10.5px;color:rgb(255 255 255 / .74);">
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:3px;background:rgba(253,224,71,0.55);border:1px solid #FDE047;display:inline-block;"></span>골든타임 (물때+5m/s↓)</span>
+            <span style="color:rgb(255 255 255 / .62);">좌우 스크롤 →</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-label">풍속 / 풍향</div>
+          <div class="hero-stat-val" id="heroWind">-</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-label">일출 / 일몰</div>
+          <div class="hero-stat-val" id="heroSun">-</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-label">미세먼지</div>
+          <div class="hero-stat-val" id="heroAir">-</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recommended fishing time -->
+    <div class="card">
+      <h3 class="section-title">
+        <span>추천 출조 시간</span>
+        <span class="section-note" id="recNote">물때·일출몰·바람 기준</span>
+      </h3>
+      <div id="recContainer" class="loading-text">추천 시간을 계산하는 중이에요...</div>
+      <div class="attr">간조·만조 전후(초들물·초날물), 일출·일몰, 풍속(m/s)을 조합한 참고 안내예요. 실제 조황·안전은 현장 기상을 꼭 확인하세요.</div>
+    </div>
+
+    <!-- Tide section -->
+    <div class="card">
+      <h3 class="section-title">
+        <span>물때표</span>
+        <span class="section-note" id="tideStationLabel">기준 관측지 확인 중</span>
+      </h3>
+      <div id="tideContainer" class="loading-text">물때 정보를 불러오는 중이에요...</div>
+      <div class="attr" id="tideAttr"></div>
+    </div>
+
+    <!-- Weather section -->
+    <div class="card">
+      <h3 class="section-title">
+        <span>바다 날씨 · 시간별 바람</span>
+        <span class="section-note" id="wxUpdated">실시간</span>
+      </h3>
+      <div id="wxContainer" class="loading-text">날씨 정보를 불러오는 중이에요...</div>
+      <div class="attr" id="wxAttr"></div>
+    </div>
+
+    <!-- Spot details -->
+    <div class="card">
+      <h3 class="section-title">
+        <span>포인트 정보</span>
+        <span class="section-note" id="spotLevel"></span>
+      </h3>
+      <div class="species-wrap" id="speciesWrap"></div>
+      <div class="fact-grid" id="factGrid"></div>
+      <p class="tip-text" id="spotTip"></p>
+    </div>
+
+    <!-- Map -->
+    <div class="card">
+      <h3 class="section-title">
+        <span>상세 위치 (구글 지도)</span>
+        <span class="section-note" id="spotAddrShort"></span>
+      </h3>
+      <iframe id="mapFrame" class="map-frame" title="포인트 지도" src="embed/googlemap/34.837522,128.719081,14"></iframe>
+      <div class="map-meta">
+        <span id="spotAddrFull"></span>
+        <a id="mapOpenLink" class="link-btn" href="https://place.map.kakao.com/18553996">지도에서 열기</a>
+      </div>
+    </div>
+
+    <!-- Catch log -->
+    <div class="card">
+      <h3 class="section-title">
+        <span>내 조과 일지</span>
+        <span class="section-note" id="logCount">0건</span>
+      </h3>
+      <div class="log-form">
+        <input id="logFish" class="log-input" type="text" placeholder="어종 (예: 볼락 3마리)">
+        <input id="logSize" class="log-input" type="text" placeholder="cm">
+      </div>
+      <div class="log-form" style="margin-top:8px; grid-template-columns: 1fr auto;">
+        <input id="logMemo" class="log-input" type="text" placeholder="미끼·시간·메모 (예: 청갯지렁이, 초들물)">
+        <button id="logAddBtn" class="log-submit" type="button">기록</button>
+      </div>
+      <div class="log-list" id="logList"></div>
+    </div>
+
+    <!-- South Sea Fish & Cephalopod Guide (어류·두족류 도감) -->
+    <div class="card">
+      <h3 class="section-title">
+        <span>남해 어류 · 두족류 도감</span>
+        <span class="section-note" id="guideCount">0종</span>
+      </h3>
+      <input id="guideSearch" class="search-input" type="search" placeholder="어종 검색 (예: 전어, 숭어, 쥐치, 칼치, 낙지, 쭈꾸미, 갑오징어)" style="padding-left:14px;">
+      <div class="chip-row" id="guideChips" style="padding-top:8px;"></div>
+      <div class="reg-list" id="guideList" style="max-height:280px;overflow-y:auto;margin-top:8px;"></div>
+    </div>
+
+    <!-- Fishing regulations (금어기·금지체장) -->
+    <div class="card">
+      <h3 class="section-title">
+        <span>어종별 금어기 · 금지체장</span>
+        <span class="section-note" id="regTodayLabel">오늘 기준 확인</span>
+      </h3>
+      <input id="regSearch" class="search-input" type="search" placeholder="어종 검색 (예: 감성돔, 쥐치, 칼치, 낙지, 쭈꾸미, 문어)" style="padding-left:14px;">
+      <div class="reg-list" id="regList"></div>
+      <div class="attr">
+        출처: <a href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1030747309">국가법령정보센터 수산자원관리법 시행령</a> (별표 1 개정 2026.6.23 · 별표 2 개정 2024.6.4 기준) · 지자체별·해역별 세부 고시 기간은 다를 수 있어요.
+      </div>
+    </div>
+
+    <a id="promptLink" class="prompt-cta" href="prompt:바다낚시 포인트 앱에서 선택한 포인트 출조 전 최신 물때·바람·주의사항 확인해 줘">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-compass"></use></svg>
+      비셔에게 출조 전 상황 물어보기
+    </a>
+  </div>
+</div>
+
+<script>
+(function() {
+  const initData = window.initialData || {};
+  const SPOTS = Array.isArray(initData.spots) ? initData.spots : [];
+  const SEAS = ["전체", "거제", "통영", "여수", "완도", "부산", "고흥", "창원", "남해", "사천", "고성", "즐겨찾기"];
+  const TYPES = ["전체", "방파제", "섬·방파제", "항구·포구", "갯바위"];
+
+  const REGULATIONS = [
+    { name: "문치가자미", closed: "12/1 ~ 1/31", size: "20cm 이하", ranges: [[1201, 1231], [101, 131]], note: "겨울 산란기 금어기" },
+    { name: "감성돔", closed: "5/1 ~ 5/31", size: "25cm 이하", ranges: [[501, 531]], note: "" },
+    { name: "참돔", closed: "없음", size: "24cm 이하", ranges: [], note: "" },
+    { name: "돌돔", closed: "없음", size: "24cm 이하", ranges: [], note: "" },
+    { name: "볼락", closed: "없음", size: "15cm 이하", ranges: [], note: "" },
+    { name: "조피볼락(우럭)", closed: "없음", size: "23cm 이하", ranges: [], note: "" },
+    { name: "넙치(광어)", closed: "없음", size: "35cm 이하", ranges: [], note: "" },
+    { name: "농어", closed: "없음", size: "30cm 이하", ranges: [], note: "" },
+    { name: "붕장어", closed: "없음", size: "35cm 이하", ranges: [], note: "" },
+    { name: "쥐노래미", closed: "11/1 ~ 12/31", size: "20cm 이하", ranges: [[1101, 1231]], note: "서해 일부 해역 11/15~12/14" },
+    { name: "고등어", closed: "4~6월 중 1개월", size: "21cm 이하", ranges: [], note: "해수부 고시 기간 확인" },
+    { name: "갈치(칼치)", closed: "7/1 ~ 7/31", size: "항문장 18cm 이하", ranges: [[701, 731]], note: "북위 33° 이북 해역" },
+    { name: "전어", closed: "5/1 ~ 7/15", size: "없음", ranges: [[501, 715]], note: "강원·경북 제외" },
+    { name: "주꾸미(쭈꾸미)", closed: "5/11 ~ 8/31", size: "없음", ranges: [[511, 831]], note: "" },
+    { name: "참문어(문어)", closed: "5/16 ~ 6/30", size: "없음", ranges: [[516, 630]], note: "시·도별 기간 조정 가능" },
+    { name: "낙지", closed: "6/1 ~ 6/30", size: "없음", ranges: [[601, 630]], note: "시·도별 4~9월 중 1개월 이상 조정 가능" },
+    { name: "삼치", closed: "5/1 ~ 5/31", size: "없음", ranges: [[501, 531]], note: "" },
+    { name: "말쥐치(쥐치)", closed: "5/1 ~ 7/31", size: "18cm 이하", ranges: [[501, 731]], note: "정치망·연안·구획어업은 6/1~7/31 · 일반 쥐치는 별도 규정 없음" },
+    { name: "살오징어", closed: "4/1 ~ 5/31", size: "없음", ranges: [[401, 531]], note: "" },
+    { name: "대문어", closed: "없음", size: "600g 이하", ranges: [], note: "" },
+    { name: "방어", closed: "없음", size: "30cm 이하", ranges: [], note: "" },
+    { name: "청어", closed: "없음", size: "20cm 이하", ranges: [], note: "" },
+    { name: "참조기", closed: "7/1 ~ 7/31", size: "15cm 이하", ranges: [[701, 731]], note: "" },
+    { name: "민어", closed: "없음", size: "33cm 이하", ranges: [], note: "" },
+    { name: "숭어", closed: "없음", size: "없음", ranges: [], note: "별도 금지체장·금어기 없음" },
+    { name: "전갱이", closed: "없음", size: "없음", ranges: [], note: "별도 금지체장·금어기 없음" },
+    { name: "학꽁치", closed: "없음", size: "없음", ranges: [], note: "별도 금지체장·금어기 없음" },
+    { name: "갑오징어", closed: "없음", size: "없음", ranges: [], note: "별도 금지체장·금어기 없음" },
+    { name: "무늬오징어", closed: "없음", size: "없음", ranges: [], note: "별도 금지체장·금어기 없음" },
+    { name: "호래기(꼴뚜기)", closed: "없음", size: "없음", ranges: [], note: "별도 금지체장·금어기 없음" },
+    { name: "보리멸", closed: "없음", size: "없음", ranges: [], note: "별도 금지체장·금어기 없음" },
+    { name: "망상어", closed: "없음", size: "없음", ranges: [], note: "별도 금지체장·금어기 없음" },
+    { name: "쏨뱅이", closed: "없음", size: "없음", ranges: [], note: "별도 금지체장·금어기 없음" },
+  ];
+
+  const SPECIES_GUIDE = [
+    // 어류
+    { name: "전어", cat: "어류", months: [8, 9, 10, 11], season: "8~11월 (가을 피크)", spot: "내항·잔잔한 방파제 표층~중층", bait: "카드채비·곤쟁이·밑밥", reg: "금어기 5/1~7/15" },
+    { name: "숭어", cat: "어류", months: [1, 2, 3, 4, 5, 10, 11, 12], season: "연중 (겨울~봄 알찬 시즌)", spot: "방파제 내항·기수역·석축", bait: "빵가루·크릴·찌낚시", reg: "규제 없음" },
+    { name: "참돔", cat: "어류", months: [4, 5, 6, 7, 8, 9, 10, 11], season: "4~11월", spot: "조류 소통 좋은 외항·수심 8m+ 바닥", bait: "크릴·참갯지렁이·타이라바", reg: "24cm 이하 금지" },
+    { name: "돌돔", cat: "어류", months: [6, 7, 8, 9, 10], season: "6~10월", spot: "외항 테트라·수중여 주변", bait: "참갯지렁이·성게·게", reg: "24cm 이하 금지" },
+    { name: "쥐치(말쥐치)", cat: "어류", months: [6, 7, 8, 9, 10, 11], season: "6~11월 (가을 피크)", spot: "방파제 벽면·테트라 주변 중~바닥층", bait: "깐새우·크릴·청갯지렁이", reg: "말쥐치 5/1~7/31·18cm 이하" },
+    { name: "우럭(조피볼락)", cat: "어류", months: [1, 2, 3, 4, 5, 10, 11, 12], season: "10~5월", spot: "외항 테트라·석축·바닥 장애물", bait: "지그헤드+웜·미꾸라지·청갯지렁이", reg: "23cm 이하 금지" },
+    { name: "방어(부시리)", cat: "어류", months: [1, 2, 10, 11, 12], season: "10~2월 (겨울 대방어)", spot: "외항 조류대·깊은 수심 중상층", bait: "메탈지그·생미끼(전갱이)", reg: "방어 30cm 이하 금지" },
+    { name: "삼치", cat: "어류", months: [9, 10, 11], season: "9~11월", spot: "외항 곶부리·조류 빠른 상층", bait: "메탈지그·미노우", reg: "금어기 5/1~5/31" },
+    { name: "갈치(칼치)", cat: "어류", months: [7, 8, 9, 10, 11], season: "7~11월 (야간)", spot: "항구 가로등·외항 수심층", bait: "꽁치살·텐야·케미찌낚시", reg: "7/1~7/31·항문장 18cm 이하" },
+    { name: "고등어", cat: "어류", months: [6, 7, 8, 9, 10, 11], season: "6~11월", spot: "외항·선착장 상~중층", bait: "카드채비·크릴·소형 지그", reg: "21cm 이하·4~6월 중 1개월" },
+    { name: "전갱이", cat: "어류", months: [5, 6, 7, 8, 9, 10, 11], season: "5~11월 (야간 집어등)", spot: "내항·외항 가로등 주변", bait: "아징 지그헤드·카드채비", reg: "규제 없음" },
+    { name: "학꽁치", cat: "어류", months: [1, 2, 3, 11, 12], season: "11~3월", spot: "외항 표층·조류 띠", bait: "곤쟁이·학꽁치 전용 찌채비", reg: "규제 없음" },
+    { name: "보리멸", cat: "어류", months: [5, 6, 7, 8, 9, 10], season: "5~10월", spot: "방파제 옆 모래 바닥", bait: "청갯지렁이·원투채비", reg: "규제 없음" },
+    { name: "망상어", cat: "어류", months: [1, 2, 3, 4, 11, 12], season: "11~4월", spot: "내항·석축·해초 주변 중층", bait: "크릴·청갯지렁이·민장대", reg: "규제 없음" },
+    { name: "쏨뱅이", cat: "어류", months: [1, 2, 3, 4, 5, 10, 11, 12], season: "연중 (겨울~봄)", spot: "테트라·돌틈 완전 바닥층", bait: "지그헤드·청갯지렁이·깐새우", reg: "규제 없음" },
+    { name: "붕장어(아나고)", cat: "어류", months: [5, 6, 7, 8, 9, 10], season: "5~10월 (야간)", spot: "항구·방파제 모래/뻘 바닥", bait: "청갯지렁이·멸치·원투", reg: "35cm 이하 금지" },
+    // 두족류
+    { name: "낙지", cat: "두족류", months: [1, 2, 3, 4, 9, 10, 11, 12], season: "9~4월 (야간·간조)", spot: "내항·방파제 석축 뻘 바닥", bait: "낙지 애기·게·호래기형", reg: "금어기 6/1~6/30" },
+    { name: "주꾸미(쭈꾸미)", cat: "두족류", months: [9, 10, 11], season: "9~11월 (가을 피크)", spot: "방파제 모래·자갈 혼합 바닥", bait: "쭈꾸미 에기·애자", reg: "금어기 5/11~8/31" },
+    { name: "참문어(문어)", cat: "두족류", months: [7, 8, 9, 10, 11], season: "7~11월", spot: "외항 테트라·석축·바위틈", bait: "문어 에기·게·왕눈이", reg: "금어기 5/16~6/30" },
+    { name: "갑오징어", cat: "두족류", months: [4, 5, 9, 10, 11, 12], season: "9~12월 · 4~5월", spot: "방파제 외항 바닥권(초들물/날물)", bait: "에기+봉돌(다운샷)", reg: "규제 없음" },
+    { name: "무늬오징어", cat: "두족류", months: [5, 6, 9, 10, 11], season: "5~6월 · 9~11월", spot: "조류 소통 좋은 외항·수중여", bait: "에기 3.0~3.5호", reg: "규제 없음" },
+    { name: "호래기(꼴뚜기)", cat: "두족류", months: [1, 2, 3, 11, 12], season: "11~3월 (야간)", spot: "내항 가로등·선착장 수면", bait: "소형 에기 1.5~1.8호·민장대", reg: "규제 없음" },
+    { name: "살오징어", cat: "두족류", months: [7, 8, 9, 10, 11], season: "7~11월 (야간)", spot: "외해 접한 깊은 방파제", bait: "에기·오징어 채비", reg: "금어기 4/1~5/31" },
+  ];
+
+  let state = {
+    search: "",
+    sea: "전체",
+    type: "전체",
+    selectedId: sessionStorage.getItem("selectedSpotId") || initData.default_spot_id || (SPOTS[0] && SPOTS[0].id) || "",
+    sortByDist: false,
+    userCoords: null,
+  };
+
+  const els = {
+    searchInput: document.getElementById("searchInput"),
+    clearSearch: document.getElementById("clearSearch"),
+    seaChips: document.getElementById("seaChips"),
+    typeChips: document.getElementById("typeChips"),
+    spotList: document.getElementById("spotList"),
+    listSummary: document.getElementById("listSummary"),
+    geoSortBtn: document.getElementById("geoSortBtn"),
+    totalCount: document.getElementById("totalCount"),
+    heroName: document.getElementById("heroName"),
+    heroSub: document.getElementById("heroSub"),
+    heroGoldenBadge: document.getElementById("heroGoldenBadge"),
+    heroMul: document.getElementById("heroMul"),
+    heroLunar: document.getElementById("heroLunar"),
+    heroTemp: document.getElementById("heroTemp"),
+    heroWind: document.getElementById("heroWind"),
+    heroSun: document.getElementById("heroSun"),
+    heroAir: document.getElementById("heroAir"),
+    tideLiveBox: document.getElementById("tideLiveBox"),
+    tideLiveState: document.getElementById("tideLiveState"),
+    tideLiveClock: document.getElementById("tideLiveClock"),
+    tideBarFill: document.getElementById("tideBarFill"),
+    tideLivePrev: document.getElementById("tideLivePrev"),
+    tideLiveNext: document.getElementById("tideLiveNext"),
+    tideChartWrap: document.getElementById("tideChartWrap"),
+    tideFocusBar: document.getElementById("tideFocusBar"),
+    refreshBtn: document.getElementById("refreshBtn"),
+    recNote: document.getElementById("recNote"),
+    recContainer: document.getElementById("recContainer"),
+    tideStationLabel: document.getElementById("tideStationLabel"),
+    tideContainer: document.getElementById("tideContainer"),
+    tideAttr: document.getElementById("tideAttr"),
+    wxUpdated: document.getElementById("wxUpdated"),
+    wxContainer: document.getElementById("wxContainer"),
+    wxAttr: document.getElementById("wxAttr"),
+    spotLevel: document.getElementById("spotLevel"),
+    speciesWrap: document.getElementById("speciesWrap"),
+    factGrid: document.getElementById("factGrid"),
+    spotTip: document.getElementById("spotTip"),
+    spotAddrShort: document.getElementById("spotAddrShort"),
+    spotAddrFull: document.getElementById("spotAddrFull"),
+    mapFrame: document.getElementById("mapFrame"),
+    mapOpenLink: document.getElementById("mapOpenLink"),
+    pinZoomBar: document.getElementById("pinZoomBar"),
+    slippyWrap: document.getElementById("slippyWrap"),
+    slippyTiles: document.getElementById("slippyTiles"),
+    slippyPins: document.getElementById("slippyPins"),
+    mapZoomIn: document.getElementById("mapZoomIn"),
+    mapZoomOut: document.getElementById("mapZoomOut"),
+    pinMapInfo: document.getElementById("pinMapInfo"),
+    pinMapCount: document.getElementById("pinMapCount"),
+    logCount: document.getElementById("logCount"),
+    logFish: document.getElementById("logFish"),
+    logSize: document.getElementById("logSize"),
+    logMemo: document.getElementById("logMemo"),
+    logAddBtn: document.getElementById("logAddBtn"),
+    logList: document.getElementById("logList"),
+    regTodayLabel: document.getElementById("regTodayLabel"),
+    regSearch: document.getElementById("regSearch"),
+    regList: document.getElementById("regList"),
+    detailCol: document.getElementById("detailCol"),
+  };
+
+  let lastMapKey = "";
+  let condCache = {};
+  let currentTideData = null;
+  let currentWxData = null;
+  let tideTimer = null;
+
+  // Korean weekdays & 2027 legal public holidays (shared by chart & white-card lists)
+  const WEEKDAYS_KO = ["일", "월", "화", "수", "목", "금", "토"];
+  const KR_HOLIDAYS = {
+    "2026-12-25": "성탄절",
+    "2027-01-01": "신정",
+    "2027-02-06": "설날연휴",
+    "2027-02-07": "설날",
+    "2027-02-08": "설날연휴",
+    "2027-02-09": "대체공휴일",
+    "2027-03-01": "삼일절",
+    "2027-05-05": "어린이날",
+    "2027-05-13": "부처님오신날",
+    "2027-06-06": "현충일",
+    "2027-06-07": "대체공휴일",
+    "2027-08-15": "광복절",
+    "2027-08-16": "대체공휴일",
+    "2027-09-14": "추석연휴",
+    "2027-09-15": "추석",
+    "2027-09-16": "추석연휴",
+    "2027-10-03": "개천절",
+    "2027-10-04": "대체공휴일",
+    "2027-10-09": "한글날",
+    "2027-10-11": "대체공휴일",
+    "2027-12-25": "성탄절",
+  };
+  function dayColorAndLabel(dt, onLight = false) {
+    const ymd = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    const dow = dt.getDay();
+    const hol = KR_HOLIDAYS[ymd];
+    let color = onLight ? "var(--text)" : "rgba(255,255,255,0.95)";
+    if (dow === 0 || hol) color = onLight ? "#DC2626" : "#FCA5A5"; // Sunday / holiday -> red
+    else if (dow === 6) color = onLight ? "#2563EB" : "#93C5FD";   // Saturday -> blue
+    return { wd: WEEKDAYS_KO[dow], color, hol: hol || "" };
+  }
+
+  function parseKoreanDate(label) {
+    // e.g. "1월 2일(토)"
+    const m = String(label || "").match(/(\d+)\s*월\s*(\d+)\s*일/);
+    if (!m) return null;
+    const now = new Date();
+    let year = now.getFullYear();
+    const month = Number(m[1]) - 1;
+    const day = Number(m[2]);
+    // handle Dec -> Jan rollover
+    if (now.getMonth() === 11 && month === 0) year += 1;
+    if (now.getMonth() === 0 && month === 11) year -= 1;
+    return new Date(year, month, day, 0, 0, 0, 0);
+  }
+
+  function fmtRemaining(ms) {
+    const mins = Math.max(0, Math.round(ms / 60000));
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    if (h > 0 && m > 0) return `${h}시간 ${m}분`;
+    if (h > 0) return `${h}시간`;
+    return `${m}분`;
+  }
+
+  function updateLiveTideStatus() {
+    const tide = currentTideData;
+    if (!tide || !Array.isArray(tide.days) || !tide.days.length) {
+      els.tideLiveBox.style.display = "none";
+      return;
+    }
+
+    const events = [];
+    tide.days.forEach(d => {
+      const base = parseKoreanDate(d.date);
+      if (!base) return;
+      (d.highs || []).forEach(ev => {
+        const [hh, mm] = ev.time.split(":").map(Number);
+        const dt = new Date(base.getFullYear(), base.getMonth(), base.getDate(), hh, mm, 0, 0);
+        events.push({ type: "high", label: "만조", time: ev.time, cm: ev.cm, ts: dt.getTime() });
+      });
+      (d.lows || []).forEach(ev => {
+        const [hh, mm] = ev.time.split(":").map(Number);
+        const dt = new Date(base.getFullYear(), base.getMonth(), base.getDate(), hh, mm, 0, 0);
+        events.push({ type: "low", label: "간조", time: ev.time, cm: ev.cm, ts: dt.getTime() });
+      });
+    });
+    events.sort((a, b) => a.ts - b.ts);
+
+    const now = new Date();
+    const nowTs = now.getTime();
+    const hhStr = String(now.getHours()).padStart(2, "0");
+    const mmStr = String(now.getMinutes()).padStart(2, "0");
+    els.tideLiveClock.textContent = `${hhStr}:${mmStr} 기준`;
+
+    const nextIdx = events.findIndex(e => e.ts > nowTs);
+    if (nextIdx === -1) {
+      els.tideLiveBox.style.display = "none";
+      return;
+    }
+    const nextEv = events[nextIdx];
+    const prevEv = nextIdx > 0 ? events[nextIdx - 1] : null;
+
+    // Determine state and progress
+    let pct = 50;
+    let stateText = nextEv.type === "high" ? "들물 진행 중 ▲" : "날물 진행 중 ▼";
+    if (prevEv) {
+      const total = Math.max(1, nextEv.ts - prevEv.ts);
+      const elapsed = Math.max(0, nowTs - prevEv.ts);
+      pct = Math.max(0, Math.min(100, Math.round((elapsed / total) * 100)));
+      if (elapsed <= 20 * 60000) {
+        stateText = `${prevEv.label} 정점(정조) 즈음`;
+      } else if (nextEv.ts - nowTs <= 20 * 60000) {
+        stateText = `${nextEv.label} 전환 임박`;
+      } else if (pct < 35) {
+        stateText = nextEv.type === "high" ? "초들물 진행 중 ▲" : "초날물 진행 중 ▼";
+      } else if (pct > 65) {
+        stateText = nextEv.type === "high" ? "끝들물 진행 중 ▲" : "끝날물 진행 중 ▼";
+      } else {
+        stateText = nextEv.type === "high" ? "중들물 진행 중 ▲" : "중날물 진행 중 ▼";
+      }
+      els.tideLivePrev.textContent = `직전 ${prevEv.label} ${prevEv.time} (${prevEv.cm}cm)`;
+    } else {
+      // before first event of the day (e.g. 01:48 before 04:47 high tide)
+      const estStart = nextEv.ts - 6 * 3600000;
+      pct = Math.max(0, Math.min(100, Math.round(((nowTs - estStart) / (6 * 3600000)) * 100)));
+      if (nextEv.ts - nowTs <= 20 * 60000) stateText = `${nextEv.label} 전환 임박`;
+      els.tideLivePrev.textContent = `오늘 첫 ${nextEv.label} 전 (${pct}% 추정)`;
+    }
+
+    els.tideLiveState.textContent = `${stateText} ${pct}%`;
+    els.tideBarFill.style.width = `${pct}%`;
+    els.tideLiveNext.textContent = `다음 ${nextEv.label} ${nextEv.time} · ${fmtRemaining(nextEv.ts - nowTs)} 남음`;
+    els.tideLiveBox.style.display = "block";
+    renderTideChart(events, tide.days, now);
+  }
+
+  function renderTideChart(rawEvents, days, now) {
+    const wrap = els.tideChartWrap;
+    if (!wrap || !Array.isArray(rawEvents) || rawEvents.length < 2 || !Array.isArray(days) || !days.length) {
+      if (wrap) wrap.innerHTML = "";
+      return;
+    }
+
+    // Sanitize events: strict chronological sort & remove spurious duplicate/close points (< 2h apart)
+    const sortedRaw = [...rawEvents].sort((a, b) => a.ts - b.ts);
+    const events = [];
+    for (const ev of sortedRaw) {
+      if (!events.length) { events.push(ev); continue; }
+      const prev = events[events.length - 1];
+      if (ev.ts - prev.ts < 2 * 3600000) {
+        // Keep the one with valid non-zero height difference or matching alternating type
+        if (ev.type === prev.type) {
+          const keepEv = ev.type === "high" ? ev.cm >= prev.cm : ev.cm <= prev.cm;
+          if (keepEv) events[events.length - 1] = ev;
+        }
+        continue;
+      }
+      if (ev.type === prev.type) {
+        // Same consecutive type — keep the sharper peak/trough
+        const keepEv = ev.type === "high" ? ev.cm >= prev.cm : ev.cm <= prev.cm;
+        if (keepEv) events[events.length - 1] = ev;
+        continue;
+      }
+      events.push(ev);
+    }
+    if (events.length < 2) {
+      wrap.innerHTML = "";
+      return;
+    }
+
+    const firstDayBase = parseKoreanDate(days[0].date);
+    if (!firstDayBase) return;
+    const rangeStart = firstDayBase.getTime();
+    const numDays = Math.min(7, days.length);
+    const rangeEnd = rangeStart + numDays * 24 * 3600000;
+    const nowTs = now.getTime();
+
+    // Cosine interpolation across all days
+    function heightAt(ts) {
+      if (ts <= events[0].ts) {
+        const e0 = events[0], e1 = events[1];
+        const halfP = Math.max(3600000, e1.ts - e0.ts);
+        const phase = Math.PI * (e0.ts - ts) / halfP;
+        return (e0.cm + e1.cm) / 2 + ((e0.cm - e1.cm) / 2) * Math.cos(phase);
+      }
+      if (ts >= events[events.length - 1].ts) {
+        const e0 = events[events.length - 2], e1 = events[events.length - 1];
+        const halfP = Math.max(3600000, e1.ts - e0.ts);
+        const phase = Math.PI * (ts - e1.ts) / halfP;
+        return (e1.cm + e0.cm) / 2 + ((e1.cm - e0.cm) / 2) * Math.cos(phase);
+      }
+      for (let i = 0; i < events.length - 1; i++) {
+        const a = events[i], b = events[i + 1];
+        if (ts >= a.ts && ts <= b.ts) {
+          const t = (ts - a.ts) / Math.max(1, b.ts - a.ts);
+          return a.cm + (b.cm - a.cm) * (1 - Math.cos(Math.PI * t)) / 2;
+        }
+      }
+      return events[0].cm;
+    }
+
+    const dayW = 320;
+    const W = numDays * dayW;
+    const H = 176;
+    const padT = 36;
+    const padB = 72;
+    const plotH = H - padT - padB;
+    const baseY = padT + plotH;
+
+    // Build weather lookup (exact 7-day hourly from Apple Weather --date)
+    const hourlyPoints = [];
+    const wxHourlySource = (currentWxData && Array.isArray(currentWxData.hourly_7d) && currentWxData.hourly_7d.length)
+      ? currentWxData.hourly_7d
+      : (currentWxData && Array.isArray(currentWxData.hours) ? currentWxData.hours : []);
+    if (wxHourlySource.length) {
+      wxHourlySource.forEach(h => {
+        let ts = null;
+        if (h.full_time) {
+          const d = new Date(h.full_time);
+          if (!isNaN(d.getTime())) ts = d.getTime();
+        }
+        if (ts == null && h.time) {
+          const m = String(h.time).match(/(\d{1,2}):(\d{2})/);
+          if (m) {
+            const d = new Date(now);
+            d.setHours(Number(m[1]), Number(m[2]), 0, 0);
+            if (d.getTime() < nowTs - 6 * 3600000) d.setDate(d.getDate() + 1);
+            ts = d.getTime();
+          }
+        }
+        if (ts != null) {
+          hourlyPoints.push({ ts, temp_c: h.temp_c, wind_ms: h.wind_ms, pop: h.pop, exact: true });
+        }
+      });
+      hourlyPoints.sort((a, b) => a.ts - b.ts);
+    }
+
+    function weatherAtTs(ts) {
+      // Exact hourly within 150 min (covers past 00:00 near current time cleanly)
+      if (hourlyPoints.length) {
+        let best = null, bestDiff = Infinity;
+        for (const hp of hourlyPoints) {
+          const diff = Math.abs(hp.ts - ts);
+          if (diff < bestDiff) { bestDiff = diff; best = hp; }
+        }
+        if (best && bestDiff <= 150 * 60000) {
+          return { temp: best.temp_c, wind: best.wind_ms, pop: best.pop, exact: true };
+        }
+      }
+      // Honest daily fallback (matching YYYY-MM-DD)
+      if (currentWxData && Array.isArray(currentWxData.days)) {
+        const dt = new Date(ts);
+        const ymd = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+        const dMatch = currentWxData.days.find(d => d.date === ymd);
+        if (dMatch) {
+          return {
+            tempLow: dMatch.low_c,
+            tempHigh: dMatch.high_c,
+            wind: dMatch.wind_ms,
+            exact: false,
+          };
+        }
+      }
+      return null;
+    }
+
+    function windColor(w) {
+      if (w == null) return "rgba(255,255,255,0.45)";
+      if (w >= 8.0) return "#FCA5A5";
+      if (w >= 6.0) return "#FDE68A";
+      return "rgba(255,255,255,0.92)";
+    }
+
+    const samples = [];
+    const steps = numDays * 32;
+    for (let i = 0; i <= steps; i++) {
+      const ts = rangeStart + (rangeEnd - rangeStart) * (i / steps);
+      samples.push({ ts, cm: heightAt(ts) });
+    }
+    const visEvents = events.filter(e => e.ts >= rangeStart && e.ts <= rangeEnd);
+    const allCm = samples.map(s => s.cm).concat(visEvents.map(e => e.cm));
+    const minCm = Math.min(...allCm);
+    const maxCm = Math.max(...allCm);
+    const span = Math.max(10, maxCm - minCm);
+
+    const xOf = ts => ((ts - rangeStart) / (rangeEnd - rangeStart)) * W;
+    const yOf = cm => padT + (1 - (cm - minCm) / span) * plotH;
+
+    const linePts = samples.map(s => `${xOf(s.ts).toFixed(1)},${yOf(s.cm).toFixed(1)}`).join(" ");
+    const areaPts = `0,${baseY.toFixed(1)} ${linePts} ${W.toFixed(1)},${baseY.toFixed(1)}`;
+
+    // Day headers, time ticks, temperature row, wind speed row
+    const dayGuides = days.slice(0, numDays).map((d, i) => {
+      const dx = i * dayW;
+      const dayBaseTs = rangeStart + i * 24 * 3600000;
+      const dObj = new Date(dayBaseTs);
+      const { wd, color: hdrColor, hol } = dayColorAndLabel(dObj);
+      const shortDate = `${dObj.getMonth() + 1}/${dObj.getDate()}(${wd})`;
+      const header = `${i === 0 ? "오늘 " : ""}${shortDate}${hol ? ` ${hol}` : ""} · ${d.mul}`;
+      const divider = i > 0
+        ? `<line x1="${dx}" y1="4" x2="${dx}" y2="${H - 4}" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="3 3"/>`
+        : "";
+      const rowLabels = i === 0
+        ? `
+          <text x="2" y="${H - 39}" text-anchor="start" font-size="8.5" fill="rgba(255,255,255,0.48)">시간</text>
+          <text x="2" y="${H - 22}" text-anchor="start" font-size="8.5" fill="rgba(255,255,255,0.48)">기온</text>
+          <text x="2" y="${H - 6}" text-anchor="start" font-size="8.5" fill="rgba(255,255,255,0.48)">풍속</text>
+        `
+        : "";
+      const ticks = [0, 6, 12, 18].map(h => {
+        const tx = dx + (h / 24) * dayW;
+        const tTs = dayBaseTs + h * 3600000;
+        const wxInfo = weatherAtTs(tTs);
+        const anchor = (i === 0 && h === 0) ? "start" : "middle";
+        const shiftX = (i === 0 && h === 0) ? tx + 20 : tx;
+        const tempStr = wxInfo
+          ? (wxInfo.exact && wxInfo.temp != null
+              ? `${Math.round(wxInfo.temp)}°`
+              : (wxInfo.tempLow != null && wxInfo.tempHigh != null
+                  ? `${Math.round(wxInfo.tempLow)}/${Math.round(wxInfo.tempHigh)}°`
+                  : "—"))
+          : "—";
+        const windStr = (wxInfo && wxInfo.wind != null) ? `${wxInfo.wind}` : "—";
+        const wCol = wxInfo ? windColor(wxInfo.wind) : "rgba(255,255,255,0.45)";
+        return `
+          <text x="${shiftX.toFixed(1)}" y="${H - 39}" text-anchor="${anchor}" font-size="9" font-weight="600" fill="rgba(255,255,255,0.82)">${String(h).padStart(2, "0")}시</text>
+          <text x="${shiftX.toFixed(1)}" y="${H - 22}" text-anchor="${anchor}" font-size="9.5" font-weight="600" fill="rgba(255,255,255,0.92)">${tempStr}</text>
+          <text x="${shiftX.toFixed(1)}" y="${H - 6}" text-anchor="${anchor}" font-size="8.2" font-weight="700" fill="${wCol}">${windStr === "—" ? "—" : windStr + "m/s"}</text>
+        `;
+      }).join("");
+      return `
+        ${divider}
+        <text x="${dx + dayW / 2}" y="13" text-anchor="middle" font-size="10.5" font-weight="700" fill="${hdrColor}">${esc(header)}</text>
+        <line x1="${dx}" y1="${H - 50}" x2="${dx + dayW}" y2="${H - 50}" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+        ${rowLabels}
+        ${ticks}
+      `;
+    }).join("");
+
+    // Clean peak/trough labels with anti-overlap spacing so text never collides
+    let lastLabelX = -999;
+    const markers = visEvents.map(e => {
+      const ex = xOf(e.ts);
+      const ey = yOf(e.cm);
+      const safeX = Math.max(22, Math.min(W - 22, ex));
+      const tooClose = Math.abs(safeX - lastLabelX) < 38;
+      if (!tooClose) lastLabelX = safeX;
+      const labelY = e.type === "high"
+        ? Math.max(25, ey - 8).toFixed(1)
+        : Math.min(baseY + 13, ey + 15).toFixed(1);
+      const tag = e.type === "high" ? `▲${e.time}` : `▼${e.time}`;
+      return `
+        <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="3.2" fill="#FFFFFF" opacity="0.95"/>
+        ${tooClose ? "" : `<text x="${safeX.toFixed(1)}" y="${labelY}" text-anchor="middle" font-size="9.5" font-weight="600" fill="rgba(255,255,255,0.92)">${tag}</text>`}
+      `;
+    }).join("");
+
+    const nowMarker = (nowTs >= rangeStart && nowTs <= rangeEnd)
+      ? (() => {
+          const nx = xOf(nowTs).toFixed(1);
+          const ny = yOf(heightAt(nowTs)).toFixed(1);
+          return `
+            <line x1="${nx}" y1="18" x2="${nx}" y2="${baseY}" stroke="rgba(255,255,255,0.6)" stroke-width="1.3" stroke-dasharray="3 3"/>
+            <circle cx="${nx}" cy="${ny}" r="6.5" fill="rgba(255,255,255,0.28)"/>
+            <circle cx="${nx}" cy="${ny}" r="3.6" fill="#FFFFFF"/>
+          `;
+        })()
+      : "";
+
+    // Helper: strict fish-biting golden window check (wind <= 5.0 m/s, pop < 50%, 초들물·초날물 or sunrise/sunset)
+    function isGoldenTs(ts) {
+      const wxInfo = weatherAtTs(ts);
+      if (!wxInfo || !wxInfo.exact || wxInfo.wind == null || wxInfo.wind > 5.0) return false;
+      if (wxInfo.pop != null && wxInfo.pop >= 50) return false;
+
+      // Active tide window: -30m ~ +120m around any low/high tide (초들물·초날물)
+      let goodTide = false;
+      for (const ev of events) {
+        const diffMin = (ts - ev.ts) / 60000;
+        if (diffMin >= -30 && diffMin <= 120) {
+          goodTide = true;
+          break;
+        }
+      }
+      if (goodTide) return true;
+
+      // Also include sunrise / sunset feeding window (±75m) if wind <= 5.0 m/s
+      const dt = new Date(ts);
+      const mins = dt.getHours() * 60 + dt.getMinutes();
+      const d0 = currentWxData && Array.isArray(currentWxData.days) && currentWxData.days[0];
+      const hmToMin = s => {
+        const m = String(s || "").match(/(\d{1,2}):(\d{2})/);
+        return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+      };
+      if (d0) {
+        const srM = hmToMin(d0.sunrise);
+        const ssM = hmToMin(d0.sunset);
+        if (srM != null && Math.abs(mins - srM) <= 75) return true;
+        if (ssM != null && Math.abs(mins - ssM) <= 75) return true;
+      }
+      return false;
+    }
+
+    // Pick top target species matching BOTH current spot's in-season fish AND time-of-day
+    const DAYTIME_PREF = ["감성돔", "학꽁치", "학공치", "노래미", "쥐노래미", "도다리", "가자미", "문치가자미", "숭어", "벵에돔", "참돔", "돌돔", "광어", "보리멸", "갑오징어", "주꾸미", "문어", "돌문어", "고등어", "전갱이"];
+    const NIGHT_PREF = ["볼락", "호래기", "갈치", "우럭", "장어", "붕장어", "무늬오징어", "전갱이", "농어", "감성돔"];
+    const DAWNDUSK_PREF = ["감성돔", "볼락", "호래기", "학꽁치", "학공치", "참돔", "농어", "삼치", "전갱이", "고등어", "무늬오징어"];
+
+    function bestSpeciesAtTs(ts) {
+      const curSpot = SPOTS.find(s => s.id === state.selectedId);
+      if (!curSpot) return [];
+      const dt = new Date(ts);
+      const hr = dt.getHours();
+      const pref = (hr >= 19 || hr < 5)
+        ? NIGHT_PREF
+        : ((hr >= 5 && hr < 8) || (hr >= 16 && hr < 19))
+          ? DAWNDUSK_PREF
+          : DAYTIME_PREF;
+      const inSeason = sortSpeciesBySeason(curSpot.species || []).filter(x => x.inSeason).map(x => x.name);
+      const pool = inSeason.length ? inSeason : (curSpot.species || []);
+      const ranked = [...pool].sort((a, b) => {
+        const ia = pref.indexOf(a);
+        const ib = pref.indexOf(b);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
+      return ranked.slice(0, 2);
+    }
+
+    // Build contiguous golden-time vertical highlight rectangles across 7 days (30-min steps)
+    const stepMs = 30 * 60000;
+    let goldenRects = "";
+    let bandStart = null;
+    function pushGoldenBand(startTs, endTs) {
+      const bx = xOf(startTs);
+      const bw = Math.max(2, xOf(endTs) - bx);
+      goldenRects += `<rect x="${bx.toFixed(1)}" y="18" width="${bw.toFixed(1)}" height="${(baseY - 18).toFixed(1)}" fill="rgba(253,224,71,0.24)"/><rect x="${bx.toFixed(1)}" y="18" width="${bw.toFixed(1)}" height="3" fill="#FDE047"/>`;
+    }
+    for (let ts = rangeStart; ts <= rangeEnd; ts += stepMs) {
+      const ok = isGoldenTs(ts);
+      if (ok && bandStart == null) bandStart = ts;
+      else if (!ok && bandStart != null) {
+        pushGoldenBand(bandStart, ts);
+        bandStart = null;
+      }
+    }
+    if (bandStart != null) {
+      pushGoldenBand(bandStart, rangeEnd);
+    }
+
+    const padSide = Math.max(120, Math.round((wrap.clientWidth || 320) / 2));
+    wrap.innerHTML = `
+      <div style="display:inline-flex;align-items:stretch;padding-left:${padSide}px;padding-right:${padSide}px;">
+        <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="7일 조위·기온·풍속 곡선 그래프">
+          <defs>
+            <linearGradient id="tideFillGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.03"/>
+            </linearGradient>
+          </defs>
+          ${goldenRects}
+          ${dayGuides}
+          <line x1="0" y1="${baseY}" x2="${W}" y2="${baseY}" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+          <polygon points="${areaPts}" fill="url(#tideFillGrad)"/>
+          <polyline points="${linePts}" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+          ${nowMarker}
+          ${markers}
+        </svg>
+      </div>
+    `;
+
+    // Center crosshair readout updater
+    function updateFocusBar() {
+      const bar = els.tideFocusBar;
+      if (!bar) return;
+      const centerInSvg = Math.max(0, Math.min(W, wrap.scrollLeft + (wrap.clientWidth / 2) - padSide));
+      const ts = rangeStart + (centerInSvg / W) * (rangeEnd - rangeStart);
+      const dt = new Date(ts);
+      const dayIdx = Math.max(0, Math.min(numDays - 1, Math.floor((ts - rangeStart) / (24 * 3600000))));
+      const dObj = days[dayIdx] || {};
+      const { wd, color: dateColor, hol } = dayColorAndLabel(dt);
+      const mmdd = `${dt.getMonth() + 1}/${dt.getDate()}(${wd})${hol ? " " + hol : ""}`;
+      const hhmm = `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+      const cmNow = Math.round(heightAt(ts));
+      const cmSoon = heightAt(Math.min(rangeEnd, ts + 15 * 60000));
+      // Compute tide progress percentage between surrounding prev/next extrema
+      let tidePctStr = "";
+      const nIdx = events.findIndex(e => e.ts > ts);
+      if (nIdx > 0) {
+        const pEv = events[nIdx - 1];
+        const nEv = events[nIdx];
+        const tPct = Math.max(0, Math.min(100, Math.round(((ts - pEv.ts) / Math.max(1, nEv.ts - pEv.ts)) * 100)));
+        tidePctStr = ` ${tPct}%`;
+      } else if (nIdx === 0) {
+        const nEv = events[0];
+        const tPct = Math.max(0, Math.min(100, Math.round(((ts - (nEv.ts - 6 * 3600000)) / (6 * 3600000)) * 100)));
+        tidePctStr = ` ${tPct}%`;
+      }
+      const flowTag = cmSoon > heightAt(ts) + 0.3
+        ? `들물▲${tidePctStr}`
+        : (cmSoon < heightAt(ts) - 0.3 ? `날물▼${tidePctStr}` : `정조`);
+      const wxInfo = weatherAtTs(ts);
+      let wxHtml = "";
+      if (wxInfo) {
+        const tPart = wxInfo.exact && wxInfo.temp != null
+          ? `<span>${Math.round(wxInfo.temp)}°C</span>`
+          : (wxInfo.tempLow != null && wxInfo.tempHigh != null ? `<span>${Math.round(wxInfo.tempLow)}/${Math.round(wxInfo.tempHigh)}°C</span>` : "");
+        const wCls = wxInfo.wind != null ? (wxInfo.wind >= 8 ? "bad" : (wxInfo.wind >= 6 ? "warn" : "")) : "";
+        const wPart = wxInfo.wind != null
+          ? `<span class="tide-focus-wind ${wCls}">${wxInfo.exact ? "" : "낮 "}${wxInfo.wind}m/s</span>`
+          : "";
+        wxHtml = [tPart, wPart].filter(Boolean).join(" · ");
+      }
+      const isG = isGoldenTs(ts);
+      const gSp = isG ? bestSpeciesAtTs(ts).join("·") : "";
+      if (els.heroGoldenBadge) {
+        if (isG) {
+          els.heroGoldenBadge.textContent = `★ 적기${gSp ? " · " + gSp : ""}`;
+          els.heroGoldenBadge.classList.add("show");
+        } else {
+          els.heroGoldenBadge.textContent = "";
+          els.heroGoldenBadge.classList.remove("show");
+        }
+      }
+      bar.innerHTML = [
+        `<span style="color:${dateColor};font-weight:700;">${esc(mmdd)}</span>`,
+        `<span>${hhmm}</span>`,
+        dObj.mul ? `<span>${esc(dObj.mul)}</span>` : "",
+        `<span>${cmNow}cm ${flowTag}</span>`,
+        wxHtml,
+      ].filter(Boolean).join(` <span style="opacity:.45">·</span> `);
+    }
+
+    // Center on current time cleanly after layout
+    const centerOnNow = () => {
+      if (nowTs >= rangeStart && nowTs <= rangeEnd) {
+        const targetX = xOf(nowTs);
+        wrap.scrollLeft = Math.max(0, targetX + padSide - (wrap.clientWidth / 2));
+      }
+      updateFocusBar();
+    };
+    centerOnNow();
+    requestAnimationFrame(centerOnNow);
+
+    if (wrap._scrollHandler) wrap.removeEventListener("scroll", wrap._scrollHandler);
+    let rafId = null;
+    wrap._scrollHandler = () => {
+      if (rafId != null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        updateFocusBar();
+      });
+    };
+    wrap.addEventListener("scroll", wrap._scrollHandler, { passive: true });
+  }
+
+  function isFav(id) {
+    return localStorage.getItem("fav:" + id) === "1";
+  }
+  function toggleFav(id) {
+    if (isFav(id)) localStorage.removeItem("fav:" + id);
+    else localStorage.setItem("fav:" + id, "1");
+    renderList();
+  }
+
+  function getLogs(id) {
+    try {
+      const raw = localStorage.getItem("log:" + id);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch { return []; }
+  }
+  function saveLogs(id, arr) {
+    localStorage.setItem("log:" + id, JSON.stringify(arr));
+  }
+
+  function esc(str) {
+    return String(str || "").replace(/[&<>"']/g, s => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[s]));
+  }
+
+  function condToKo(c) {
+    const map = {
+      "Clear": "맑음",
+      "Mostly Clear": "대체로 맑음",
+      "Partly Cloudy": "구름 조금",
+      "Mostly Cloudy": "구름 많음",
+      "Cloudy": "흐림",
+      "Windy": "바람 강함",
+      "Rain": "비",
+      "Drizzle": "이슬비",
+      "Showers": "소나기",
+      "Heavy Rain": "폭우",
+      "Snow": "눈",
+      "Flurries": "눈발",
+      "Snow Flurries": "눈발",
+      "Heavy Snow": "폭설",
+      "Blowing Snow": "날림눈",
+      "Scattered Snow": "곳곳에 눈",
+      "Sleet": "진눈깨비",
+      "Freezing Rain": "어는 비",
+      "Freezing Drizzle": "어는 이슬비",
+      "Wintry Mix": "비·눈",
+      "Breezy": "약한 바람",
+      "Blizzard": "눈보라",
+      "Thunderstorm": "뇌우",
+      "Thunderstorms": "뇌우",
+      "Isolated Thunderstorms": "국지성 뇌우",
+      "Scattered Thunderstorms": "곳곳에 뇌우",
+      "Foggy": "안개",
+      "Fog": "안개",
+      "Haze": "연무",
+      "Smoky": "연기",
+      "Frigid": "매우 추움",
+      "Sun Showers": "여우비",
+      "Fog": "안개",
+    };
+    return map[c] || c || "-";
+  }
+
+  function dirToKo(d) {
+    const map = {
+      N: "북", NNE: "북북동", NE: "북동", ENE: "동북동",
+      E: "동", ESE: "동남동", SE: "남동", SSE: "남남동",
+      S: "남", SSW: "남남서", SW: "남서", WSW: "서남서",
+      W: "서", WNW: "서북서", NW: "북서", NNW: "북북서",
+    };
+    return map[d] || d || "";
+  }
+
+  function windClass(ms) {
+    if (ms == null) return "";
+    if (ms >= 9) return "bad";
+    if (ms >= 6.5) return "warn";
+    return "";
+  }
+
+  function windHint(ms) {
+    if (ms == null) return "";
+    if (ms >= 9) return "강풍 주의";
+    if (ms >= 6.5) return "바람 있음";
+    return "양호";
+  }
+
+  function renderChips() {
+    els.seaChips.innerHTML = SEAS.map(s =>
+      `<button type="button" class="chip ${state.sea === s ? "active" : ""}" data-sea="${s}">${s}</button>`
+    ).join("");
+    els.typeChips.innerHTML = TYPES.map(t =>
+      `<button type="button" class="chip ${state.type === t ? "active" : ""}" data-type="${t}">${t}</button>`
+    ).join("");
+
+    els.seaChips.querySelectorAll(".chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.sea = btn.dataset.sea;
+        renderChips();
+        renderList();
+      });
+    });
+    els.typeChips.querySelectorAll(".chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.type = btn.dataset.type;
+        renderChips();
+        renderList();
+      });
+    });
+  }
+
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const toRad = d => (d * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function toMin(hhmm) {
+    if (!hhmm || !hhmm.includes(":")) return null;
+    const [h, m] = hhmm.split(":").map(Number);
+    return h * 60 + m;
+  }
+
+  function fmtMin(m) {
+    const wrapped = ((m % 1440) + 1440) % 1440;
+    return `${String(Math.floor(wrapped / 60)).padStart(2, "0")}:${String(wrapped % 60).padStart(2, "0")}`;
+  }
+
+  function computeBestWindows(wx, tide) {
+    if (!wx || !Array.isArray(wx.hours) || !wx.hours.length) return [];
+    const todayTide = (tide && tide.days && tide.days[0]) || null;
+    const d0 = (wx.days && wx.days[0]) || null;
+    const sunriseM = toMin((d0 && d0.sunrise) || (todayTide && todayTide.sunrise));
+    const sunsetM = toMin((d0 && d0.sunset) || (todayTide && todayTide.sunset));
+    const lowsM = todayTide ? (todayTide.lows || []).map(x => toMin(x.time)).filter(x => x != null) : [];
+    const highsM = todayTide ? (todayTide.highs || []).map(x => toMin(x.time)).filter(x => x != null) : [];
+
+    const scored = wx.hours.map(h => {
+      const m = toMin(h.time);
+      if (m == null) return null;
+      let score = 50;
+      const reasons = [];
+
+      // Tide phase (초들물 / 초날물)
+      for (const lm of lowsM) {
+        const diff = m - lm;
+        if (diff >= -30 && diff <= 120) { score += 22; reasons.push("초들물"); break; }
+      }
+      for (const hm of highsM) {
+        const diff = m - hm;
+        if (diff >= -30 && diff <= 120) { score += 18; reasons.push("초날물"); break; }
+      }
+
+      // Dawn / dusk feeding time
+      if (sunriseM != null && Math.abs(m - sunriseM) <= 75) {
+        score += 18;
+        reasons.push("일출 피딩");
+      }
+      if (sunsetM != null && Math.abs(m - sunsetM) <= 75) {
+        score += 18;
+        reasons.push("일몰 피딩");
+      }
+
+      // Super tight wind scoring: > 5.0 m/s -> HARD EXCLUDE (matches golden-time graph bands)
+      const w = h.wind_ms;
+      if (w != null && w > 5.0) {
+        return {
+          start: h.time, end: fmtMin(m + 60), score: 0, wind_ms: w, pop: h.pop,
+          disqualified: true, reason: `바람 5m/s 초과 (${w}m/s)`,
+        };
+      }
+      if (h.pop >= 80) {
+        return {
+          start: h.time, end: fmtMin(m + 60), score: 0, wind_ms: w, pop: h.pop,
+          disqualified: true, reason: `강수 확률 높음 ${h.pop}%`,
+        };
+      }
+      if (w != null) {
+        if (w <= 3.5) { score += 18; reasons.push(`아주 잔잔 ${w}m/s`); }
+        else if (w <= 5.0) { score += 10; reasons.push(`양호 ${w}m/s`); }
+        else if (w <= 6.5) { score -= 4; reasons.push(`바람 있음 ${w}m/s`); }
+        else { score -= 22; reasons.push(`바람 강함 ${w}m/s`); }
+      }
+
+      // Rain penalty
+      if (h.pop >= 50) { score -= 24; reasons.push(`비 ${h.pop}%`); }
+      else if (h.pop >= 30) { score -= 12; reasons.push(`강수 ${h.pop}%`); }
+
+      const finalScore = Math.max(0, Math.min(100, score));
+      return {
+        start: h.time,
+        end: fmtMin(m + 60),
+        score: finalScore,
+        wind_ms: w,
+        pop: h.pop,
+        disqualified: finalScore < 55,
+        reasons: reasons.length ? reasons.join(" · ") : "무난한 시간대",
+      };
+    }).filter(Boolean);
+
+    const passed = scored.filter(x => !x.disqualified).sort((a, b) => b.score - a.score);
+    return {
+      passed: passed.slice(0, 3),
+      all: scored,
+    };
+  }
+
+  function renderRegulations() {
+    const now = new Date();
+    const mmdd = (now.getMonth() + 1) * 100 + now.getDate();
+    els.regTodayLabel.textContent = `${now.getMonth() + 1}/${now.getDate()} 기준`;
+    const q = (els.regSearch.value || "").trim().toLowerCase();
+    const items = REGULATIONS.filter(r => !q || r.name.toLowerCase().includes(q) || (r.note || "").toLowerCase().includes(q));
+
+    if (!items.length) {
+      els.regList.innerHTML = `<div class="empty" style="padding:12px;">검색된 어종이 없어요.</div>`;
+      return;
+    }
+
+    els.regList.innerHTML = items.map(r => {
+      const isClosed = (r.ranges || []).some(([a, b]) => mmdd >= a && mmdd <= b);
+      return `
+        <div class="reg-row">
+          <div>
+            <div class="reg-name">
+              <span>${esc(r.name)}</span>
+              ${isClosed ? `<span class="closed-pill">지금 금어기</span>` : ""}
+            </div>
+            <div class="reg-sub">금어기: ${esc(r.closed)}${r.note ? ` · ${esc(r.note)}` : ""}</div>
+          </div>
+          <div class="reg-size">${esc(r.size)}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function filteredSpots() {
+    const q = state.search.trim().toLowerCase();
+    let list = SPOTS.filter(s => {
+      if (state.sea === "즐겨찾기" && !isFav(s.id)) return false;
+      if (state.sea !== "전체" && state.sea !== "즐겨찾기" && s.city !== state.sea) return false;
+      if (state.type !== "전체" && s.type !== state.type) return false;
+      if (q) {
+        const hay = [s.title, s.sea, s.city, s.address, s.type, s.baits, ...(s.species || [])].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    if (state.sortByDist && state.userCoords) {
+      list = list.map(s => ({
+        ...s,
+        _distKm: haversineKm(state.userCoords.lat, state.userCoords.lon, s.lat, s.lon),
+      })).sort((a, b) => a._distKm - b._distKm);
+    }
+    return list;
+  }
+
+  // South Sea seasonal fish calendar (general active months, NOT live catch report)
+  const SPECIES_SEASONS = {
+    "감성돔": { months: [1, 2, 3, 4, 10, 11, 12], label: "10~4월" },
+    "볼락": { months: [1, 2, 3, 4, 11, 12], label: "11~4월" },
+    "호래기": { months: [1, 2, 3, 11, 12], label: "11~3월" },
+    "학꽁치": { months: [1, 2, 3, 11, 12], label: "11~3월" },
+    "학공치": { months: [1, 2, 3, 11, 12], label: "11~3월" },
+    "우럭": { months: [1, 2, 3, 4, 5, 10, 11, 12], label: "10~5월" },
+    "노래미": { months: [1, 2, 3, 4, 10, 11, 12], label: "10~4월" },
+    "쥐노래미": { months: [1, 2, 3, 4, 10, 11, 12], label: "10~4월" },
+    "숭어": { months: [1, 2, 3, 4, 5, 10, 11, 12], label: "연중" },
+    "도다리": { months: [1, 2, 3, 4, 5], label: "1~5월" },
+    "가자미": { months: [1, 2, 3, 4, 11, 12], label: "11~4월" },
+    "문치가자미": { months: [1, 2, 3, 11, 12], label: "11~3월" },
+    "광어": { months: [4, 5, 6, 9, 10, 11], label: "4~6·9~11월" },
+    "벵에돔": { months: [5, 6, 7, 8, 9, 10, 11], label: "5~11월" },
+    "참돔": { months: [4, 5, 6, 7, 8, 9, 10, 11], label: "4~11월" },
+    "돌돔": { months: [6, 7, 8, 9, 10], label: "6~10월" },
+    "무늬오징어": { months: [5, 6, 9, 10, 11], label: "5~6·9~11월" },
+    "갑오징어": { months: [4, 5, 9, 10, 11, 12], label: "9~12월" },
+    "주꾸미": { months: [9, 10, 11], label: "9~11월" },
+    "문어": { months: [5, 6, 7, 8, 9, 10, 11], label: "7~11월" },
+    "돌문어": { months: [5, 6, 7, 8, 9, 10, 11], label: "7~11월" },
+    "갈치": { months: [7, 8, 9, 10, 11], label: "7~11월" },
+    "전갱이": { months: [5, 6, 7, 8, 9, 10, 11], label: "5~11월" },
+    "고등어": { months: [6, 7, 8, 9, 10, 11], label: "6~11월" },
+    "삼치": { months: [9, 10, 11], label: "9~11월" },
+    "전어": { months: [8, 9, 10, 11], label: "8~11월" },
+    "쥐치": { months: [6, 7, 8, 9, 10, 11], label: "6~11월" },
+    "말쥐치": { months: [6, 7, 8, 9, 10, 11], label: "6~11월" },
+    "방어": { months: [1, 2, 10, 11, 12], label: "10~2월" },
+    "부시리": { months: [5, 6, 7, 8, 9, 10, 11], label: "5~11월" },
+    "칼치": { months: [7, 8, 9, 10, 11], label: "7~11월" },
+    "낙지": { months: [1, 2, 3, 4, 9, 10, 11, 12], label: "9~4월" },
+    "쭈꾸미": { months: [9, 10, 11], label: "9~11월" },
+    "살오징어": { months: [7, 8, 9, 10, 11], label: "7~11월" },
+    "참문어": { months: [7, 8, 9, 10, 11], label: "7~11월" },
+    "쏨뱅이": { months: [1, 2, 3, 4, 5, 10, 11, 12], label: "연중" },
+    "망상어": { months: [1, 2, 3, 4, 11, 12], label: "11~4월" },
+    "용치놀래기": { months: [5, 6, 7, 8, 9, 10], label: "5~10월" },
+    "자리돔": { months: [5, 6, 7, 8, 9, 10], label: "5~10월" },
+    "성대": { months: [4, 5, 6, 9, 10, 11], label: "4~6·9~11월" },
+    "청어": { months: [1, 2, 3, 12], label: "12~3월" },
+    "민어": { months: [6, 7, 8, 9], label: "6~9월" },
+    "참조기": { months: [9, 10, 11], label: "9~11월" },
+    "보리멸": { months: [5, 6, 7, 8, 9, 10], label: "5~10월" },
+    "농어": { months: [5, 6, 7, 8, 9, 10, 11], label: "5~11월" },
+    "장어": { months: [5, 6, 7, 8, 9, 10], label: "5~10월" },
+    "붕장어": { months: [5, 6, 7, 8, 9, 10], label: "5~10월" },
+  };
+
+  function getCurrentMonth() {
+    return new Date().getMonth() + 1;
+  }
+
+  function sortSpeciesBySeason(list) {
+    const m = getCurrentMonth();
+    const mapped = (list || []).map((name, idx) => {
+      const info = SPECIES_SEASONS[name];
+      const inSeason = info ? info.months.includes(m) : false;
+      return { name, idx, inSeason, label: info ? info.label : "" };
+    });
+    mapped.sort((a, b) => (b.inSeason ? 1 : 0) - (a.inSeason ? 1 : 0) || a.idx - b.idx);
+    return mapped;
+  }
+
+  function renderList() {
+    const list = filteredSpots();
+    els.totalCount.textContent = `${SPOTS.length}곳`;
+    const dsc = document.getElementById("detailSpotCount");
+    if (dsc) dsc.textContent = `${SPOTS.length}곳`;
+    const srWrap = document.getElementById("searchResultsWrap");
+    if (srWrap) {
+      const showResults = Boolean(state.search.trim()) || (state.sortByDist && state.userCoords) || state.sea === "즐겨찾기";
+      srWrap.style.display = showResults ? "block" : "none";
+    }
+    els.listSummary.textContent = state.sortByDist && state.userCoords
+      ? `가까운 순 ${list.length}곳`
+      : `검색 결과 ${list.length}곳`;
+
+    if (!list.length) {
+      els.spotList.innerHTML = `<div class="empty">조건에 맞는 포인트가 없어요.<br>검색어나 필터를 살짝 넓혀 보세요.</div>`;
+      return;
+    }
+
+    els.spotList.innerHTML = list.map(s => {
+      const sel = s.id === state.selectedId ? "selected" : "";
+      const fav = isFav(s.id) ? "on" : "";
+      const sortedSp = sortSpeciesBySeason(s.species || []);
+      const curM = getCurrentMonth();
+      const sp = sortedSp.slice(0, 3).map(x => x.inSeason ? `${x.name}(${curM}월)` : x.name).join(" · ");
+      const distHtml = s._distKm != null ? `<span class="dist-tag">${s._distKm < 10 ? s._distKm.toFixed(1) : Math.round(s._distKm)}km</span>` : "";
+      return `
+        <div class="spot-row ${sel}" data-id="${s.id}">
+          <div class="spot-body">
+            <div class="spot-title">
+              <span>${esc(s.title)}</span>
+              <span class="spot-tag">${esc(s.city)}</span>
+              ${distHtml}
+            </div>
+            <div class="spot-meta">${esc(s.type)} · ${esc(sp)}</div>
+          </div>
+          <button type="button" class="fav-btn ${fav}" data-fav="${s.id}" aria-label="즐겨찾기">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg>
+          </button>
+        </div>
+      `;
+    }).join("");
+
+    els.spotList.querySelectorAll(".spot-row").forEach(row => {
+      row.addEventListener("click", (e) => {
+        if (e.target.closest("[data-fav]")) return;
+        selectSpot(row.dataset.id, true);
+      });
+    });
+    els.spotList.querySelectorAll("[data-fav]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleFav(btn.dataset.fav);
+      });
+    });
+    renderPinMap();
+  }
+
+  const MAP_VIEWS = [
+    { id: "all", label: "남해 전체", lat: 34.62, lon: 127.95, z: 7 },
+    { id: "geoje", label: "거제", lat: 34.86, lon: 128.64, z: 10 },
+    { id: "tongyeong", label: "통영·섬", lat: 34.74, lon: 128.34, z: 9 },
+    { id: "busan", label: "부산·창원", lat: 35.12, lon: 128.88, z: 10 },
+    { id: "yeosu", label: "여수·고흥", lat: 34.50, lon: 127.46, z: 9 },
+    { id: "wando", label: "완도·섬", lat: 34.22, lon: 126.74, z: 9 },
+  ];
+  let activeMapView = "geoje";
+  let mapState = { lat: 34.86, lon: 128.64, z: 10 };
+
+  function latLonToWorld(lat, lon, z) {
+    const scale = 256 * Math.pow(2, z);
+    const x = ((lon + 180) / 360) * scale;
+    const sinLat = Math.sin((lat * Math.PI) / 180);
+    const y = (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * scale;
+    return { x, y };
+  }
+  function worldToLatLon(x, y, z) {
+    const scale = 256 * Math.pow(2, z);
+    const lon = (x / scale) * 360 - 180;
+    const n = Math.PI - (2 * Math.PI * y) / scale;
+    const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+    return { lat, lon };
+  }
+
+  function renderPinZoomBar() {
+    els.pinZoomBar.innerHTML = MAP_VIEWS.map(v =>
+      `<button type="button" class="pin-zoom-btn ${activeMapView === v.id ? "active" : ""}" data-view="${v.id}">${v.label}</button>`
+    ).join("");
+    els.pinZoomBar.querySelectorAll(".pin-zoom-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const v = MAP_VIEWS.find(item => item.id === btn.dataset.view);
+        if (!v) return;
+        activeMapView = v.id;
+        mapState = { lat: v.lat, lon: v.lon, z: v.z };
+        renderPinZoomBar();
+        renderPinMap();
+      });
+    });
+  }
+
+  function shortSpotName(title) {
+    return String(title || "")
+      .replace(/^(거제|통영|부산|창원|고성|사천|남해|여수|고흥|완도)\s+/, "")
+      .replace(/\s*방파제$/, "")
+      .replace(/^(진해|마산|기장|영도|돌산|가덕도)\s+/, "");
+  }
+
+  function renderPinMap() {
+    const wrap = els.slippyWrap;
+    if (!wrap) return;
+    const W = wrap.clientWidth || 340;
+    const H = wrap.clientHeight || 290;
+    const z = Math.max(7, Math.min(18, Math.round(mapState.z)));
+    mapState.z = z;
+    const centerW = latLonToWorld(mapState.lat, mapState.lon, z);
+    const originX = centerW.x - W / 2;
+    const originY = centerW.y - H / 2;
+
+    // 1. Render OSM tiles via backend proxy
+    const maxTile = Math.pow(2, z) - 1;
+    const startX = Math.max(0, Math.floor(originX / 256));
+    const endX = Math.min(maxTile, Math.floor((originX + W) / 256));
+    const startY = Math.max(0, Math.floor(originY / 256));
+    const endY = Math.min(maxTile, Math.floor((originY + H) / 256));
+
+    let tileHtml = "";
+    for (let tx = startX; tx <= endX; tx++) {
+      for (let ty = startY; ty <= endY; ty++) {
+        const left = Math.round(tx * 256 - originX);
+        const top = Math.round(ty * 256 - originY);
+        tileHtml += `<img src="api/tile/${z}/${tx}/${ty}.png" alt="" style="left:${left}px;top:${top}px;" loading="eager">`;
+      }
+    }
+    els.slippyTiles.innerHTML = tileHtml;
+
+    // 2. Render 71 interactive pins with anti-overlap label placement
+    const matchedIds = new Set(filteredSpots().map(s => s.id));
+    const drawnBoxes = [];
+    const collides = (b) => drawnBoxes.some(a =>
+      !(b.r < a.l || b.l > a.r || b.b < a.t || b.t > a.b)
+    );
+
+    const projected = SPOTS.map(s => {
+      const p = latLonToWorld(s.lat, s.lon, z);
+      return { s, x: p.x - originX, y: p.y - originY, isSel: s.id === state.selectedId, isMatch: matchedIds.has(s.id) };
+    }).filter(o => o.x >= -20 && o.x <= W + 20 && o.y >= -20 && o.y <= H + 20);
+
+    // Draw selected first for label priority
+    projected.sort((a, b) => (b.isSel ? 1 : 0) - (a.isSel ? 1 : 0) || (b.isMatch ? 1 : 0) - (a.isMatch ? 1 : 0));
+
+    let pinHtml = "";
+    let visibleMatched = 0;
+    projected.forEach(o => {
+      if (o.isMatch) visibleMatched++;
+      const showLabelCandidate = o.isSel || (z >= 10 && o.isMatch);
+      let labelHtml = "";
+      if (showLabelCandidate) {
+        const text = shortSpotName(o.s.title);
+        const estW = Math.max(36, text.length * 10 + 12);
+        const box = { l: o.x - estW / 2 - 2, r: o.x + estW / 2 + 2, t: o.y - 26, b: o.y - 6 };
+        if (o.isSel || !collides(box)) {
+          drawnBoxes.push(box);
+          labelHtml = `<span class="map-pin-label">${esc(text)}</span>`;
+        }
+      }
+      const cls = o.isSel ? "selected" : (o.isMatch ? "" : "dim");
+      pinHtml += `<div class="map-pin-el ${cls}" data-pin="${o.s.id}" style="left:${o.x.toFixed(1)}px;top:${o.y.toFixed(1)}px;" title="${esc(o.s.title)}">${labelHtml}<span class="map-pin-dot"></span></div>`;
+    });
+    els.slippyPins.innerHTML = pinHtml;
+
+    els.slippyPins.querySelectorAll("[data-pin]").forEach(el => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        selectSpot(el.dataset.pin, true);
+      });
+    });
+
+    const cur = SPOTS.find(s => s.id === state.selectedId);
+    els.pinMapInfo.textContent = cur ? `선택: ${cur.title} (줌 ${z})` : `핀을 눌러 보세요 (줌 ${z})`;
+    els.pinMapCount.textContent = `화면 내 ${visibleMatched}곳`;
+  }
+
+  // Drag pan + pinch zoom
+  (function bindSlippyGestures() {
+    const wrap = els.slippyWrap;
+    if (!wrap) return;
+    let dragging = false;
+    let moved = false;
+    let startX = 0, startY = 0;
+    let startCenterW = null;
+    let pinchStartDist = null;
+    let pinchStartZoom = null;
+
+    function getDist(t0, t1) {
+      return Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+    }
+
+    wrap.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".slippy-zoom-ctrls") || e.target.closest(".map-pin-el")) return;
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      startCenterW = latLonToWorld(mapState.lat, mapState.lon, mapState.z);
+      wrap.setPointerCapture(e.pointerId);
+    });
+    wrap.addEventListener("pointermove", (e) => {
+      if (!dragging || !startCenterW) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.hypot(dx, dy) > 4) moved = true;
+      if (!moved) return;
+      const next = worldToLatLon(startCenterW.x - dx, startCenterW.y - dy, mapState.z);
+      mapState.lat = Math.max(33.5, Math.min(36.2, next.lat));
+      mapState.lon = Math.max(125.5, Math.min(130.0, next.lon));
+      activeMapView = "";
+      renderPinZoomBar();
+      renderPinMap();
+    });
+    wrap.addEventListener("pointerup", () => { dragging = false; startCenterW = null; });
+    wrap.addEventListener("pointercancel", () => { dragging = false; startCenterW = null; });
+
+    wrap.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 2) {
+        dragging = false;
+        pinchStartDist = getDist(e.touches[0], e.touches[1]);
+        pinchStartZoom = mapState.z;
+      }
+    }, { passive: true });
+    wrap.addEventListener("touchmove", (e) => {
+      if (e.touches.length === 2 && pinchStartDist) {
+        const d = getDist(e.touches[0], e.touches[1]);
+        const delta = Math.round(Math.log2(d / pinchStartDist) * 1.4);
+        const nz = Math.max(7, Math.min(18, pinchStartZoom + delta));
+        if (nz !== mapState.z) {
+          mapState.z = nz;
+          activeMapView = "";
+          renderPinZoomBar();
+          renderPinMap();
+        }
+      }
+    }, { passive: true });
+    wrap.addEventListener("touchend", () => { pinchStartDist = null; });
+
+    els.mapZoomIn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (mapState.z < 18) { mapState.z += 1; activeMapView = ""; renderPinZoomBar(); renderPinMap(); }
+    });
+    els.mapZoomOut.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (mapState.z > 7) { mapState.z -= 1; activeMapView = ""; renderPinZoomBar(); renderPinMap(); }
+    });
+  })();
+
+  function renderStaticDetail(spot) {
+    const curM = getCurrentMonth();
+    const sortedSp = sortSpeciesBySeason(spot.species || []);
+    const hasIn = sortedSp.some(x => x.inSeason);
+    els.heroName.textContent = spot.title;
+    els.heroSub.textContent = `${spot.sea} · ${spot.city} · ${spot.type}`;
+    els.spotLevel.textContent = spot.level || "";
+    els.speciesWrap.innerHTML = sortedSp.map(x =>
+      x.inSeason
+        ? `<span class="species-pill in-season">${esc(x.name)}<span class="species-season-tag">${curM}월 주력</span></span>`
+        : `<span class="species-pill off-season">${esc(x.name)}${x.label ? `<span class="species-season-tag">${esc(x.label)}</span>` : ""}</span>`
+    ).join("") + `<div class="season-note">※ ${curM}월 남해 일반 시즌 기준 우선 표시${hasIn ? " (실시간 조황 아님)" : " · 현재 주력 시즌 외 어종"}</div>`;
+    els.factGrid.innerHTML = `
+      <div class="fact-box"><div class="fact-label">추천 미끼·채비</div><div class="fact-val">${esc(spot.baits)}</div></div>
+      <div class="fact-box"><div class="fact-label">평균 수심</div><div class="fact-val">${esc(spot.depth || "-")}</div></div>
+      <div class="fact-box" style="grid-column: 1 / -1;"><div class="fact-label">편의시설 안내</div><div class="fact-val">${esc(spot.facilities || "-")}</div></div>
+    `;
+    els.spotTip.textContent = spot.tip || "";
+    els.spotAddrShort.textContent = spot.city;
+    els.spotAddrFull.textContent = spot.address || spot.place_name || "";
+    els.mapOpenLink.href = spot.maps_url || "#";
+
+    const mapKey = `${Number(spot.lat).toFixed(6)},${Number(spot.lon).toFixed(6)},14`;
+    if (mapKey !== lastMapKey) {
+      els.mapFrame.src = `embed/googlemap/${mapKey}`;
+      lastMapKey = mapKey;
+    }
+
+    renderLogs(spot.id);
+    renderPinMap();
+  }
+
+  function renderLogs(spotId) {
+    const logs = getLogs(spotId);
+    els.logCount.textContent = `${logs.length}건`;
+    if (!logs.length) {
+      els.logList.innerHTML = `<div class="empty" style="padding:12px 6px;">아직 기록이 없어요. 오늘 조과를 남겨 보세요!</div>`;
+      return;
+    }
+    els.logList.innerHTML = logs.map((item, idx) => `
+      <div class="log-item">
+        <div>
+          <div style="font-weight:600;">${esc(item.fish)}${item.size ? ` · ${esc(item.size)}cm` : ""}</div>
+          <div class="log-item-meta">${esc(item.date)}${item.memo ? ` · ${esc(item.memo)}` : ""}</div>
+        </div>
+        <button type="button" class="log-del" data-idx="${idx}" aria-label="기록 삭제">
+          <svg class="glyph" style="width:16px;height:16px;" aria-hidden="true"><use href="#glyph-trash"></use></svg>
+        </button>
+      </div>
+    `).join("");
+    els.logList.querySelectorAll(".log-del").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const arr = getLogs(spotId);
+        arr.splice(Number(btn.dataset.idx), 1);
+        saveLogs(spotId, arr);
+        renderLogs(spotId);
+      });
+    });
+  }
+
+  function renderConditions(data) {
+    if (data && data.spot) {
+      const idx = SPOTS.findIndex(s => s.id === data.spot.id);
+      if (idx !== -1) SPOTS[idx] = { ...SPOTS[idx], ...data.spot };
+      if (data.spot.id === state.selectedId) renderStaticDetail(data.spot);
+    }
+    const wx = data.weather;
+    const tide = data.tide;
+
+    // Recommended fishing windows (strict safety: wind >= 8m/s excluded)
+    const recResult = computeBestWindows(wx, tide);
+    const recs = recResult.passed || [];
+    const allSlots = recResult.all || [];
+    if (recs.length) {
+      els.recNote.textContent = "향후 12시간 · 풍속 5m/s 이하";
+      els.recContainer.innerHTML = `<div class="rec-list">` + recs.map(r => {
+        const cls = r.wind_ms >= 6.5 ? "warn" : "";
+        return `
+          <div class="rec-item">
+            <div>
+              <div class="rec-time">${esc(r.start)} ~ ${esc(r.end)}</div>
+              <div class="rec-reason">${esc(r.reasons)}</div>
+            </div>
+            <div class="rec-badge ${cls}">${r.score}점</div>
+          </div>
+        `;
+      }).join("") + `</div>`;
+    } else if (allSlots.length) {
+      const winds = allSlots.map(x => x.wind_ms).filter(v => v != null);
+      const minW = winds.length ? Math.min(...winds) : null;
+      const maxW = winds.length ? Math.max(...winds) : null;
+      const calmest = [...allSlots].sort((a, b) => (a.wind_ms ?? 99) - (b.wind_ms ?? 99))[0];
+      const windText = (minW != null && maxW != null) ? `${minW}~${maxW}m/s` : "";
+      const isGale = minW != null && minW > 5.0;
+      els.recNote.textContent = "조건 미충족 (5m/s 기준)";
+      els.recContainer.innerHTML = `
+        <div style="background:rgba(220,38,38,0.08);border:1px solid rgba(220,38,38,0.22);border-radius:12px;padding:12px 14px;">
+          <div style="font-size:14px;font-weight:700;color:#B91C1C;margin-bottom:4px;">⛔ 향후 12시간 추천 출조 시간 없음</div>
+          <div style="font-size:12.5px;line-height:1.5;color:var(--text);">
+            ${isGale ? `바람이 5m/s를 초과(${windText})해 타이트한 낚시 적기 기준에 맞는 시간이 없어요.` : `기상·물때 조건(풍속 ${windText || "-"}, 강수 등)이 안전 기준을 넘기지 못했어요.`}
+          </div>
+          ${calmest && calmest.wind_ms != null ? `<div style="font-size:11.5px;color:var(--quiet);margin-top:6px;">참고: 가장 덜 부는 시간 ${esc(calmest.start)} (${calmest.wind_ms}m/s) · 무리한 출조 피하세요</div>` : ""}
+        </div>
+      `;
+    } else {
+      els.recContainer.innerHTML = `<div class="empty" style="padding:10px;">시간대별 예보를 받아오지 못해 계산을 건너뛰었어요.</div>`;
+    }
+
+    // Tide
+    currentWxData = wx || null;
+    currentTideData = tide || null;
+    updateLiveTideStatus();
+    if (tide && tide.days && tide.days.length) {
+      const today = tide.days[0];
+      els.heroMul.innerHTML = `${esc(today.mul)}<small>음력 ${esc(today.lunar)} · 물흐름 ${esc(today.flow)}</small>`;
+      els.tideStationLabel.textContent = `${tide.station} 관측소 기준`;
+      els.tideContainer.innerHTML = `<div class="tide-list">` + tide.days.slice(0, 7).map((d, i) => {
+        const dt = parseKoreanDate(d.date);
+        const info = dt ? dayColorAndLabel(dt, true) : null;
+        const dateStyle = info ? ` style="color:${info.color};font-weight:700;"` : "";
+        const holTag = info && info.hol ? ` ${esc(info.hol)}` : "";
+        return `
+        <div class="tide-day">
+          <div class="tide-day-head">
+            <span${dateStyle}>${i === 0 ? "오늘 · " : ""}${esc(d.date)}${holTag} · ${esc(d.mul)}</span>
+            <span class="sub">음력 ${esc(d.lunar)} · ${esc(d.flow)}</span>
+          </div>
+          <div class="tide-events">
+            <div class="tide-ev-group">
+              <div class="tide-ev-label high">만조 ▲</div>
+              ${(d.highs || []).map(h => `<div class="tide-ev">${esc(h.time)}<small>${h.cm}cm ${esc(h.diff)}</small></div>`).join("") || `<div class="tide-ev">-</div>`}
+            </div>
+            <div class="tide-ev-group">
+              <div class="tide-ev-label low">간조 ▼</div>
+              ${(d.lows || []).map(l => `<div class="tide-ev">${esc(l.time)}<small>${l.cm}cm ${esc(l.diff)}</small></div>`).join("") || `<div class="tide-ev">-</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+      }).join("") + `</div>`;
+      els.tideAttr.innerHTML = `출처: <a href="${esc(tide.source_url)}">${esc(tide.source_label)}</a> (기상 상황에 따라 실제 조위와 다를 수 있어요)`;
+    } else {
+      els.heroMul.innerHTML = `확인 지연<small></small>`;
+      els.tideStationLabel.textContent = "응답 지연";
+      els.tideContainer.innerHTML = `<div class="empty">${esc(data.tide_error || "물때 정보를 불러오지 못했어요.")}</div>`;
+      els.tideAttr.innerHTML = "";
+    }
+
+    // Weather
+    if (wx && wx.now) {
+      const now = wx.now;
+      const d0 = (wx.days && wx.days[0]) || {};
+      const aq = wx.air_quality || {};
+      els.heroTemp.textContent = now.temp_c != null ? `${now.temp_c}°` : "--°";
+      els.heroWind.textContent = now.wind_ms != null ? `${now.wind_ms}m/s ${dirToKo(now.wind_dir)}` : "-";
+      els.heroSun.textContent = (d0.sunrise && d0.sunset) ? `${d0.sunrise} / ${d0.sunset}` : "-";
+      els.heroAir.textContent = aq.available && aq.pm25_grade ? `초미세 ${aq.pm25_grade}` : "미확인";
+      els.wxUpdated.textContent = data.weather_updated ? `${data.weather_updated} 기준` : "실시간";
+
+      const hoursHtml = (wx.hours || []).map(h => {
+        let dateHtml = "";
+        if (h.full_time) {
+          const dt = new Date(h.full_time);
+          if (!isNaN(dt.getTime())) {
+            const info = dayColorAndLabel(dt, true);
+            dateHtml = `<div class="hour-date" style="color:${info.color};">${dt.getMonth() + 1}/${dt.getDate()}(${info.wd})</div>`;
+          }
+        }
+        return `
+        <div class="hour-tile">
+          ${dateHtml}
+          <div class="hour-time">${esc(h.time)}</div>
+          <div class="hour-temp">${h.temp_c != null ? `${h.temp_c}°` : "-"}</div>
+          <div class="hour-wind ${windClass(h.wind_ms)}">${h.wind_ms != null ? `${h.wind_ms}m/s` : "-"}</div>
+          <div class="hour-pop">${h.pop ? `${h.pop}%` : ""}</div>
+        </div>
+      `;
+      }).join("");
+
+      const daysHtml = (wx.days || []).map((d, idx) => {
+        const dt = d.date ? new Date(d.date + "T00:00:00") : null;
+        const info = (dt && !isNaN(dt.getTime())) ? dayColorAndLabel(dt, true) : null;
+        const dateStyle = info ? ` style="color:${info.color};font-weight:700;"` : "";
+        const label = info
+          ? `${idx === 0 ? "오늘 " : ""}${dt.getMonth() + 1}/${dt.getDate()}(${info.wd})${info.hol ? " " + info.hol : ""}`
+          : (idx === 0 ? "오늘" : esc(d.date.slice(5).replace("-", "/")));
+        return `
+        <div class="day-row">
+          <div class="day-name"${dateStyle}>${esc(label)}</div>
+          <div class="day-cond">${esc(condToKo(d.condition))}${d.pop ? ` · ${d.pop}%` : ""}</div>
+          <div class="day-wind">${d.wind_ms != null ? `${d.wind_ms}m/s` : "-"}</div>
+          <div class="day-temp">${d.low_c}° / ${d.high_c}°</div>
+        </div>
+      `;
+      }).join("");
+
+      const airLine = aq.available
+        ? `<div class="fact-grid" style="margin-top:10px;">
+            <div class="fact-box"><div class="fact-label">현재 상태 · 체감온도</div><div class="fact-val">${esc(condToKo(now.condition))} · ${now.feels_c}° (${esc(windHint(now.wind_ms))})</div></div>
+            <div class="fact-box"><div class="fact-label">대기질 (${esc(aq.station || "인근")})</div><div class="fact-val">미세 ${aq.pm10 ?? "-"} / 초미세 ${aq.pm25 ?? "-"} (${esc(aq.pm25_grade || "-")})</div></div>
+          </div>`
+        : `<div class="fact-box" style="margin-top:10px;"><div class="fact-label">현재 상태 · 체감온도</div><div class="fact-val">${esc(condToKo(now.condition))} · 체감 ${now.feels_c}° · 습도 ${now.humidity}%</div></div>`;
+
+      els.wxContainer.innerHTML = `
+        <div class="hour-strip">${hoursHtml}</div>
+        ${airLine}
+        <div class="day-list">${daysHtml}</div>
+      `;
+
+      const wxLink = (wx.attribution || "").replace("&#xF8FF;", "&#xF8FF;");
+      let attrParts = [];
+      if (wxLink) attrParts.push(wxLink.replace(/\[([^\]]+)\]\(([^)]+)\)/g, `<a href="$2">$1</a>`));
+      if (aq.attribution) attrParts.push(aq.attribution.replace(/\[([^\]]+)\]\(([^)]+)\)/g, `<a href="$2">$1</a>`));
+      els.wxAttr.innerHTML = attrParts.join(" · ");
+    } else {
+      els.heroTemp.textContent = "--°";
+      els.heroWind.textContent = "-";
+      els.heroSun.textContent = "-";
+      els.heroAir.textContent = "-";
+      els.wxContainer.innerHTML = `<div class="empty">${esc(data.weather_error || "날씨 정보를 불러오지 못했어요.")}</div>`;
+      els.wxAttr.innerHTML = "";
+    }
+  }
+
+  async function loadConditions(spotId, force = false) {
+    if (!force && condCache[spotId]) {
+      renderConditions(condCache[spotId]);
+      return;
+    }
+    els.heroMul.innerHTML = `조회 중<small></small>`;
+    els.tideContainer.innerHTML = `<div class="loading-text">물때 정보를 불러오는 중이에요...</div>`;
+    els.wxContainer.innerHTML = `<div class="loading-text">날씨 정보를 불러오는 중이에요...</div>`;
+
+    try {
+      const resp = await fetch(`api/conditions?id=${encodeURIComponent(spotId)}${force ? "&force=1" : ""}`);
+      const data = await resp.json();
+      if (data.ok) {
+        condCache[spotId] = data;
+        if (state.selectedId === spotId) renderConditions(data);
+      } else {
+        els.tideContainer.innerHTML = `<div class="empty">정보를 불러오지 못했어요.</div>`;
+        els.wxContainer.innerHTML = `<div class="empty">정보를 불러오지 못했어요.</div>`;
+      }
+    } catch {
+      els.tideContainer.innerHTML = `<div class="empty">네트워크 응답이 지연되고 있어요. 새로고침을 눌러 주세요.</div>`;
+      els.wxContainer.innerHTML = `<div class="empty">날씨 응답이 지연되고 있어요. 새로고침을 눌러 주세요.</div>`;
+    }
+  }
+
+  function setViewMode(mode) {
+    document.body.classList.remove("view-map", "view-detail");
+    document.body.classList.add(mode === "detail" ? "view-detail" : "view-map");
+    if (mode === "map") {
+      requestAnimationFrame(() => renderPinMap());
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }
+
+  function selectSpot(id, openDetail) {
+    const spot = SPOTS.find(s => s.id === id);
+    if (!spot) return;
+    state.selectedId = id;
+    sessionStorage.setItem("selectedSpotId", id);
+    renderList();
+    renderStaticDetail(spot);
+    loadConditions(id, false);
+    if (openDetail) {
+      setViewMode("detail");
+    }
+  }
+
+  const backToMapBtn = document.getElementById("backToMapBtn");
+  if (backToMapBtn) {
+    backToMapBtn.addEventListener("click", () => setViewMode("map"));
+  }
+  window.addEventListener("resize", () => {
+    if (document.body.classList.contains("view-map")) renderPinMap();
+  });
+
+  // Events
+  els.searchInput.addEventListener("input", () => {
+    state.search = els.searchInput.value;
+    els.clearSearch.classList.toggle("show", Boolean(state.search));
+    renderList();
+  });
+  els.clearSearch.addEventListener("click", () => {
+    state.search = "";
+    els.searchInput.value = "";
+    els.clearSearch.classList.remove("show");
+    renderList();
+  });
+  els.refreshBtn.addEventListener("click", () => {
+    if (state.selectedId) loadConditions(state.selectedId, true);
+  });
+  els.geoSortBtn.addEventListener("click", () => {
+    if (state.sortByDist) {
+      state.sortByDist = false;
+      els.geoSortBtn.classList.remove("active");
+      els.geoSortBtn.lastChild.textContent = " 내 주변 순";
+      renderList();
+      return;
+    }
+    if (!navigator.geolocation) {
+      els.listSummary.textContent = "이 기기에서는 위치 확인을 지원하지 않아요.";
+      return;
+    }
+    els.listSummary.textContent = "현재 위치 확인 중...";
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        state.userCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+        state.sortByDist = true;
+        els.geoSortBtn.classList.add("active");
+        renderList();
+        const nearest = filteredSpots()[0];
+        if (nearest) selectSpot(nearest.id, false);
+      },
+      () => {
+        state.sortByDist = false;
+        els.geoSortBtn.classList.remove("active");
+        els.listSummary.textContent = "위치 권한이 꺼져 있어 거리순 정렬을 못 했어요.";
+      },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+    );
+  });
+  els.regSearch.addEventListener("input", renderRegulations);
+  els.logAddBtn.addEventListener("click", () => {
+    const fish = els.logFish.value.trim();
+    if (!fish) { els.logFish.focus(); return; }
+    const size = els.logSize.value.trim();
+    const memo = els.logMemo.value.trim();
+    const d = new Date();
+    const dateStr = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    const arr = getLogs(state.selectedId);
+    arr.unshift({ fish, size, memo, date: dateStr });
+    saveLogs(state.selectedId, arr);
+    els.logFish.value = "";
+    els.logSize.value = "";
+    els.logMemo.value = "";
+    renderLogs(state.selectedId);
+  });
+
+  let guideFilter = "전체";
+  function renderSpeciesGuide() {
+    const gSearch = document.getElementById("guideSearch");
+    const gChips = document.getElementById("guideChips");
+    const gList = document.getElementById("guideList");
+    const gCount = document.getElementById("guideCount");
+    if (!gList || !gChips) return;
+
+    const cats = ["전체", "어류", "두족류", "지금 제철"];
+    gChips.innerHTML = cats.map(c =>
+      `<button type="button" class="chip${guideFilter === c ? " active" : ""}" data-gcat="${c}">${c}</button>`
+    ).join("");
+    gChips.querySelectorAll("[data-gcat]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        guideFilter = btn.dataset.gcat;
+        renderSpeciesGuide();
+      });
+    });
+
+    const m = getCurrentMonth();
+    const q = (gSearch ? gSearch.value : "").trim().toLowerCase();
+    const items = SPECIES_GUIDE.filter(it => {
+      if (guideFilter === "어류" && it.cat !== "어류") return false;
+      if (guideFilter === "두족류" && it.cat !== "두족류") return false;
+      if (guideFilter === "지금 제철" && !it.months.includes(m)) return false;
+      if (!q) return true;
+      return `${it.name} ${it.cat} ${it.spot} ${it.bait} ${it.reg}`.toLowerCase().includes(q);
+    });
+    if (gCount) gCount.textContent = `${items.length}종`;
+    if (!items.length) {
+      gList.innerHTML = `<div class="empty" style="padding:12px;">검색된 어종이 없어요.</div>`;
+      return;
+    }
+    gList.innerHTML = items.map(it => {
+      const inSeason = it.months.includes(m);
+      return `
+        <div class="reg-row" style="align-items:flex-start;">
+          <div style="flex:1;min-width:0;">
+            <div class="reg-name" style="flex-wrap:wrap;gap:4px;">
+              <span>${esc(it.name)}</span>
+              <span style="font-size:10px;padding:1px 6px;border-radius:99px;background:#eef2f7;color:#475569;">${esc(it.cat)}</span>
+              ${inSeason ? `<span style="font-size:10px;padding:1px 6px;border-radius:99px;background:#dbeafe;color:#1d4ed8;">${m}월 제철</span>` : ""}
+            </div>
+            <div class="reg-sub" style="margin-top:2px;">제철: ${esc(it.season)} · ${esc(it.spot)}</div>
+            <div class="reg-sub">미끼/채비: ${esc(it.bait)}</div>
+          </div>
+          <div class="reg-size" style="white-space:nowrap;font-size:11px;">${esc(it.reg)}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // Init
+  renderChips();
+  renderPinZoomBar();
+  renderSpeciesGuide();
+  const gsEl = document.getElementById("guideSearch");
+  if (gsEl) gsEl.addEventListener("input", renderSpeciesGuide);
+  renderRegulations();
+  if (tideTimer) clearInterval(tideTimer);
+  tideTimer = setInterval(updateLiveTideStatus, 60000);
+  if (SPOTS.length) {
+    const startSpot = SPOTS.find(s => s.id === state.selectedId) || SPOTS[0];
+    state.selectedId = startSpot.id;
+    renderList();
+    renderStaticDetail(startSpot);
+    loadConditions(startSpot.id, false);
+  }
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
