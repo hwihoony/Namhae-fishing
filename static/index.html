@@ -1243,9 +1243,10 @@
   }
   .fish-photo-img {
     max-width: 92%;
-    max-height: 72px;
+    max-height: 74px;
     object-fit: contain;
     mix-blend-mode: multiply;
+    filter: contrast(1.06) brightness(1.05);
   }
   .fish-photo-foot {
     width: 100%;
@@ -2827,11 +2828,13 @@
   const FISH_IMG_MAP = {
     "감성돔": "/fish/gamseongdom.jpg",
     "볼락": "/fish/bollak.jpg",
+    "벵에돔": "/fish/bengedom.jpg",
     "전갱이": "/fish/jeongaengi.jpg",
     "학꽁치": "/fish/hakggongchi.jpg",
     "학공치": "/fish/hakggongchi.jpg",
     "갑오징어": "/fish/gapojingeo.jpg",
     "노래미": "/fish/noraemi.jpg",
+    "쥐노래미": "/fish/noraemi.jpg",
     "돌돔": "/fish/doldom.jpg",
     "참돔": "/fish/chamdom.jpg",
     "고등어": "/fish/godeungeo.jpg",
@@ -2839,6 +2842,7 @@
     "칼치": "/fish/galchi.jpg",
     "삼치": "/fish/samchi.jpg",
     "방어": "/fish/bangeo.jpg",
+    "부시리": "/fish/bangeo.jpg",
     "우럭": "/fish/ureok.jpg",
     "조피볼락": "/fish/ureok.jpg",
     "쥐치": "/fish/jwichi.jpg",
@@ -2846,6 +2850,20 @@
     "문어": "/fish/muneo.jpg",
     "참문어": "/fish/muneo.jpg",
     "무늬오징어": "/fish/munui.jpg",
+    "호래기": "/fish/horaegi.jpg",
+    "꼴뚜기": "/fish/horaegi.jpg",
+    "도다리": "/fish/dodari.jpg",
+    "가자미": "/fish/gajami.jpg",
+    "문치가자미": "/fish/gajami.jpg",
+    "붕장어": "/fish/bungjangeo.jpg",
+    "아나고": "/fish/bungjangeo.jpg",
+    "숭어": "/fish/sungeo.jpg",
+    "전어": "/fish/jeoneo.jpg",
+    "광어": "/fish/gwangeo.jpg",
+    "넙치": "/fish/gwangeo.jpg",
+    "낙지": "/fish/nakji.jpg",
+    "주꾸미": "/fish/jjukkumi.jpg",
+    "쭈꾸미": "/fish/jjukkumi.jpg",
   };
 
   function renderSpotFishPhotos(spot) {
@@ -2853,18 +2871,17 @@
     const note = document.getElementById("spotFishSeasonNote");
     if (!grid) return;
     const curMonth = new Date().getMonth() + 1;
-    if (note) note.textContent = `${curMonth}월 주력 우선`;
 
     const rawSpecies = Array.isArray(spot.species) && spot.species.length
       ? spot.species
-      : ["감성돔", "볼락", "전갱이", "학꽁치", "갑오징어", "노래미"];
+      : ["감성돔", "볼락", "벵에돔", "참돔", "무늬오징어"];
 
-    const fallback = ["감성돔", "볼락", "학꽁치", "전갱이", "갑오징어", "노래미", "우럭", "고등어", "참돔", "돌돔"];
+    // Show ALL actual species of this exact spot (no fake fallbacks, no 6-tile cap)
     const unique = [];
-    for (const nm of rawSpecies.concat(fallback)) {
+    for (const nm of rawSpecies) {
       if (FISH_IMG_MAP[nm] && !unique.includes(nm)) unique.push(nm);
-      if (unique.length >= 6) break;
     }
+    if (note) note.textContent = `${unique.length}종 · ${curMonth}월 주력 우선`;
 
     unique.sort((a, b) => {
       const sa = SPECIES_SEASONS[a];
