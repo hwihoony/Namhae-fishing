@@ -531,6 +531,7 @@ def index():
             "lon": round(s["lon"], 5),
             "type": s["type"],
             "depth": s.get("depth", ""),
+            "species": s.get("species", []),
         }
         for s in SPOTS
     ]
@@ -556,6 +557,7 @@ def load():
             "lon": round(s["lon"], 5),
             "type": s["type"],
             "depth": s.get("depth", ""),
+            "species": s.get("species", []),
         }
         for s in SPOTS
     ]

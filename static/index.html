@@ -2929,7 +2929,8 @@
     const projected = SPOTS.map(s => {
       const p = latLonToWorld(s.lat, s.lon, z);
       return { s, x: p.x - originX, y: p.y - originY, isSel: s.id === state.selectedId, isMatch: matchedIds.has(s.id) };
-    }).filter(o => o.x >= -20 && o.x <= W + 20 && o.y >= -20 && o.y <= H + 20);
+    }).filter(o => o.x >= -20 && o.x <= W + 20 && o.y >= -20 && o.y <= H + 20)
+      .filter(o => !state.speciesFilter || state.speciesFilter === "전체" || o.isMatch || o.isSel);
 
     // Draw selected first for label priority
     projected.sort((a, b) => (b.isSel ? 1 : 0) - (a.isSel ? 1 : 0) || (b.isMatch ? 1 : 0) - (a.isMatch ? 1 : 0));
