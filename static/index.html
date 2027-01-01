@@ -2383,14 +2383,15 @@
       ].filter(Boolean).join(` <span style="opacity:.45">·</span> `);
 
       // Sync fish species highlight cards live to the scrolled tide-graph time + EXACT graph wind!
-      const hourKey = `${dt.getFullYear()}-${dt.getMonth()+1}-${dt.getDate()}-${dt.getHours()}-${wxNow && wxNow.wind != null ? wxNow.wind : "n"}`;
+      const _gWind = (wxInfo && wxInfo.wind != null) ? Number(wxInfo.wind) : null;
+      const hourKey = `${dt.getFullYear()}-${dt.getMonth()+1}-${dt.getDate()}-${dt.getHours()}-${_gWind != null ? _gWind : "n"}`;
       if (window._lastFishFocusKey !== hourKey) {
         window._lastFishFocusKey = hourKey;
         window._focusTs = ts;
-        window._focusWind = (wxNow && wxNow.wind != null) ? Number(wxNow.wind) : null;
+        window._focusWind = _gWind;
         const _curSpot = SPOTS.find(s => s.id === state.selectedId);
         if (_curSpot && typeof renderSpotFishPhotos === "function") {
-          renderSpotFishPhotos(_curSpot, ts, window._focusWind);
+          renderSpotFishPhotos(_curSpot, ts, _gWind);
         }
       }
     }
