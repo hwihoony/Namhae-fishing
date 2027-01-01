@@ -1541,7 +1541,7 @@
           <span class="section-note" id="spotFishSeasonNote">1월 주력</span>
         </h3>
         <div class="fish-photo-grid" id="spotFishPhotoGrid"></div>
-        <div class="attr">어종 카드를 누르면 아래 도감(채비·미끼·금어기)으로 이동해요.</div>
+        <div class="attr">어종 카드를 누르면 큰 사진 · 시즌 · 미끼 · 채비 · 금어기 정보가 열려요.</div>
       </div>
     </div>
 
@@ -3082,13 +3082,12 @@
     bd.classList.add("open");
   }
 
-  (function bindFishModalClose() {
-    const bd = document.getElementById("fishModalBackdrop");
-    const cl = document.getElementById("fishModalClose");
-    if (!bd) return;
-    if (cl) cl.addEventListener("click", () => bd.classList.remove("open"));
-    bd.addEventListener("click", e => { if (e.target === bd) bd.classList.remove("open"); });
-  })();
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      const bd = document.getElementById("fishModalBackdrop");
+      if (bd) bd.classList.remove("open");
+    }
+  });
 
   function renderStaticDetail(spot) {
     const curM = getCurrentMonth();
@@ -3508,14 +3507,14 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 }
 </script>
-<div class="fish-modal-backdrop" id="fishModalBackdrop" role="dialog" aria-modal="true">
+<div class="fish-modal-backdrop" id="fishModalBackdrop" role="dialog" aria-modal="true" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="fish-modal">
     <div class="fish-modal-head">
       <div class="fish-modal-title-row">
         <span class="fish-modal-name" id="fishModalName">-</span>
         <span class="fish-photo-badge" id="fishModalBadge">-</span>
       </div>
-      <button type="button" class="fish-modal-close" id="fishModalClose" aria-label="닫기">✕</button>
+      <button type="button" class="fish-modal-close" id="fishModalClose" aria-label="닫기" onclick="document.getElementById('fishModalBackdrop').classList.remove('open')">✕</button>
     </div>
     <div class="fish-modal-img-box">
       <img class="fish-modal-img" id="fishModalImg" src="" alt="">
