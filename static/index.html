@@ -1497,6 +1497,7 @@
       </div>
       <div class="chip-row" id="seaChips"></div>
       <div class="chip-row" id="typeChips" style="padding-top:6px;"></div>
+      <div class="chip-row" id="speciesChips" style="padding-top:6px;"></div>
       <div id="searchResultsWrap" style="display:none;margin-top:10px;">
         <div class="list-head" style="padding-bottom:6px;">
           <span id="listSummary">검색 결과</span>
@@ -2631,6 +2632,38 @@
     };
   }
 
+  function renderSpeciesChips() {
+    const row = document.getElementById("speciesChips");
+    if (!row) return;
+    const opts = [
+      ["전체", "어종 전체"],
+      ["호래기", "🦑 호래기"],
+      ["감성돔", "🐟 감성돔"],
+      ["볼락", "🐟 볼락"],
+      ["학꽁치", "🐟 학꽁치"],
+      ["벵에돔", "🐟 벵에돔"],
+      ["참돔", "🐟 참돔"],
+      ["돌돔", "🐟 돌돔"],
+      ["갑오징어", "🦑 갑오징어"],
+      ["무늬오징어", "🦑 무늬오징어"],
+      ["갈치", "🐟 갈치"],
+      ["도다리", "🐟 도다리"],
+      ["문어", "🐙 문어"],
+    ];
+    row.innerHTML = opts.map(([val, lbl]) => {
+      const act = (state.speciesFilter || "전체") === val;
+      return `<button type="button" class="chip ${act ? "active" : ""}" data-spfilter="${val}">${lbl}</button>`;
+    }).join("");
+    row.querySelectorAll(".chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.speciesFilter = btn.dataset.spfilter;
+        renderSpeciesChips();
+        renderList();
+        renderPinMap();
+      });
+    });
+  }
+
   function renderRegulations() {
     const now = new Date();
     const mmdd = (now.getMonth() + 1) * 100 + now.getDate();
@@ -2666,6 +2699,10 @@
       if (state.sea === "즐겨찾기" && !isFav(s.id)) return false;
       if (state.sea !== "전체" && state.sea !== "즐겨찾기" && s.city !== state.sea) return false;
       if (state.type !== "전체" && s.type !== state.type) return false;
+      if (state.speciesFilter && state.speciesFilter !== "전체") {
+        const sps = Array.isArray(s.species) ? s.species : [];
+        if (!sps.includes(state.speciesFilter)) return false;
+      }
       if (q) {
         const hay = [s.title, s.sea, s.city, s.address, s.type, s.baits, ...(s.species || [])].join(" ").toLowerCase();
         if (!hay.includes(q)) return false;
@@ -3776,6 +3813,7 @@
   const gsEl = document.getElementById("guideSearch");
   if (gsEl) gsEl.addEventListener("input", renderSpeciesGuide);
   renderRegulations();
+  renderSpeciesChips();
   if (tideTimer) clearInterval(tideTimer);
   tideTimer = setInterval(updateLiveTideStatus, 60000);
   if (SPOTS.length) {
