@@ -46,6 +46,9 @@
   html, body {
     margin: 0;
     padding: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
     background: var(--ground);
     color: var(--text);
     font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -1160,13 +1163,18 @@
     flex-shrink: 0;
   }
 
+  body.view-detail {
+    overflow-x: hidden;
+  }
   body.view-detail .shell {
     display: flex;
     flex-direction: column;
     max-width: 780px;
     width: 100%;
+    min-width: 0;
     margin: 0 auto;
     padding: 12px 14px calc(32px + env(safe-area-inset-bottom, 0px));
+    overflow-x: hidden;
   }
   body.view-detail .left-col {
     display: none;
@@ -1174,7 +1182,16 @@
   body.view-detail .right-col {
     display: flex;
     flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     gap: 12px;
+  }
+  body.view-detail .hero,
+  body.view-detail .card {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
   }
   .back-to-map-bar {
     display: flex;
