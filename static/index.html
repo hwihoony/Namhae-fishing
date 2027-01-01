@@ -2829,6 +2829,7 @@
     "볼락": "/fish/bollak.jpg",
     "전갱이": "/fish/jeongaengi.jpg",
     "학꽁치": "/fish/hakggongchi.jpg",
+    "학공치": "/fish/hakggongchi.jpg",
     "갑오징어": "/fish/gapojingeo.jpg",
     "노래미": "/fish/noraemi.jpg",
     "돌돔": "/fish/doldom.jpg",
@@ -2868,14 +2869,14 @@
     unique.sort((a, b) => {
       const sa = SPECIES_SEASONS[a];
       const sb = SPECIES_SEASONS[b];
-      const pa = sa && sa.peak.includes(curMonth) ? 0 : 1;
-      const pb = sb && sb.peak.includes(curMonth) ? 0 : 1;
+      const pa = sa && Array.isArray(sa.months) && sa.months.includes(curMonth) ? 0 : 1;
+      const pb = sb && Array.isArray(sb.months) && sb.months.includes(curMonth) ? 0 : 1;
       return pa - pb;
     });
 
     grid.innerHTML = unique.map(nm => {
       const s = SPECIES_SEASONS[nm];
-      const isPeak = s && s.peak.includes(curMonth);
+      const isPeak = s && Array.isArray(s.months) && s.months.includes(curMonth);
       const badgeText = isPeak ? `${curMonth}월 주력` : (s ? s.label : "남해권");
       return `
         <button type="button" class="fish-photo-tile" data-fish="${esc(nm)}">
