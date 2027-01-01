@@ -1274,6 +1274,63 @@
     background: #2563EB;
     color: #FFFFFF;
   }
+  .fish-photo-badge.fit-good {
+    background: #16A34A;
+    color: #FFFFFF;
+  }
+  .fish-photo-badge.fit-wind {
+    background: #FEE2E2;
+    color: #B91C1C;
+  }
+  .fish-photo-badge.fit-wait {
+    background: #DBEAFE;
+    color: #1D4ED8;
+  }
+  .fish-photo-badge.fit-off {
+    background: #E5E7EB;
+    color: #6B7280;
+  }
+  .fish-photo-sub {
+    width: 100%;
+    font-size: 10px;
+    color: #64748B;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .fish-modal {
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+  .fish-slot-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 6px;
+    font-size: 12px;
+  }
+  .fish-slot-table th,
+  .fish-slot-table td {
+    padding: 5px 4px;
+    text-align: center;
+    border-bottom: 1px solid #E2E8F0;
+  }
+  .fish-slot-table th {
+    font-size: 11px;
+    color: #64748B;
+    font-weight: 700;
+  }
+  .slot-pill {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .slot-good { background: #DCFCE7; color: #166534; }
+  .slot-ok { background: #FEF9C3; color: #854D0E; }
+  .slot-bad { background: #FEE2E2; color: #991B1B; }
+  .slot-off { background: #F1F5F9; color: #64748B; }
   @media (prefers-color-scheme: dark) {
     .fish-photo-tile {
       background: rgba(255,255,255,.92);
@@ -2959,22 +3016,177 @@
     "쭈꾸미": "/fish/jjukkumi.jpg",
   };
 
+  const SPECIES_HABIT = {
+    "감성돔": { time: "dawn", flow: "strong", label: "동트기·해질녘 · 중물~사리" },
+    "참돔": { time: "dawn", flow: "strong", label: "동트기·해질녘 · 조류 활발" },
+    "돌돔": { time: "dawn", flow: "strong", label: "동트기·해질녘 · 물살 활발" },
+    "벵에돔": { time: "day", flow: "strong", label: "낮~해질녘 · 조류 합수" },
+    "볼락": { time: "night", flow: "mild", label: "해질녘~심야 · 들물 초반" },
+    "호래기": { time: "night", flow: "mild", label: "일몰~자정 · 약한 물살" },
+    "갈치": { time: "night", flow: "mild", label: "야간 집어등 · 약한 바람" },
+    "칼치": { time: "night", flow: "mild", label: "야간 집어등 · 약한 바람" },
+    "붕장어": { time: "night", flow: "any", label: "해질녘~심야 바닥" },
+    "아나고": { time: "night", flow: "any", label: "해질녘~심야 바닥" },
+    "낙지": { time: "night", flow: "mild", label: "야간 펄·자갈 바닥" },
+    "학꽁치": { time: "day", flow: "mild", label: "낮 시간 · 잔잔한 바다" },
+    "학공치": { time: "day", flow: "mild", label: "낮 시간 · 잔잔한 바다" },
+    "전갱이": { time: "dawn", flow: "mild", label: "해질녘~야간 가로등" },
+    "고등어": { time: "day", flow: "mild", label: "낮~해질녘 회유" },
+    "삼치": { time: "dawn", flow: "strong", label: "동트기·해질녘" },
+    "방어": { time: "dawn", flow: "strong", label: "새벽~오전 물골" },
+    "부시리": { time: "dawn", flow: "strong", label: "새벽~오전 물골" },
+    "숭어": { time: "day", flow: "mild", label: "낮 시간 내항" },
+    "전어": { time: "day", flow: "mild", label: "낮~오후 내만" },
+    "도다리": { time: "day", flow: "mild", label: "낮~오전 · 약한 물살" },
+    "가자미": { time: "day", flow: "mild", label: "낮~오전 · 약한 물살" },
+    "문치가자미": { time: "day", flow: "mild", label: "낮~오전 · 약한 물살" },
+    "광어": { time: "dawn", flow: "mild", label: "새벽·해질녘" },
+    "우럭": { time: "night", flow: "mild", label: "해질녘~야간" },
+    "조피볼락": { time: "night", flow: "mild", label: "해질녘~야간" },
+    "노래미": { time: "day", flow: "mild", label: "낮~해질녘" },
+    "쥐노래미": { time: "day", flow: "mild", label: "낮~해질녘" },
+    "쥐치": { time: "day", flow: "mild", label: "낮 시간 벽면" },
+    "말쥐치": { time: "day", flow: "mild", label: "낮 시간 벽면" },
+    "무늬오징어": { time: "dawn", flow: "mild", label: "해질녘~밤 · 약한 바람" },
+    "갑오징어": { time: "dawn", flow: "mild", label: "낮~해질녘 · 약한 물살" },
+    "문어": { time: "day", flow: "mild", label: "낮 시간 · 약한 물살" },
+    "참문어": { time: "day", flow: "mild", label: "낮 시간 · 약한 물살" },
+    "주꾸미": { time: "day", flow: "mild", label: "낮 시간 · 약한 물살" },
+    "쭈꾸미": { time: "day", flow: "mild", label: "낮 시간 · 약한 물살" },
+  };
+
+  function hmToHour(hm, fb) {
+    if (!hm || !hm.includes(":")) return fb;
+    const p = hm.split(":");
+    return Number(p[0]) + Number(p[1]) / 60;
+  }
+
+  function getSpeciesLiveFit(name, cond) {
+    const now = new Date();
+    const curMonth = now.getMonth() + 1;
+    const curHour = now.getHours() + now.getMinutes() / 60;
+    const s = SPECIES_SEASONS[name];
+    const inSeason = s && Array.isArray(s.months) && s.months.includes(curMonth);
+    const habit = SPECIES_HABIT[name] || { time: "all", flow: "any", label: "물돌이 전후" };
+    if (!inSeason) {
+      return { cls: "fit-off", text: s ? s.label : "비시즌", reason: `현재 ${curMonth}월은 주력 시즌(${s ? s.label : "-"})이 아니에요.` };
+    }
+    const wxNow = cond && cond.weather && cond.weather.now ? cond.weather.now : null;
+    const d0 = cond && cond.weather && cond.weather.days && cond.weather.days[0] ? cond.weather.days[0] : {};
+    const sr = hmToHour(d0.sunrise, 7.5);
+    const ss = hmToHour(d0.sunset, 17.5);
+    const wind = wxNow && wxNow.wind_ms != null ? Number(wxNow.wind_ms) : null;
+
+    if (wind != null && wind > 5.0) {
+      return {
+        cls: "fit-wind",
+        text: "💨 바람 주의",
+        reason: `${curMonth}월 제철이지만 현재 풍속 ${wind.toFixed(1)}m/s(기준 5m/s 초과)라 바람 잦아들 때 노려보세요.`
+      };
+    }
+
+    const isNight = curHour >= ss + 0.5 || curHour <= sr - 0.5;
+    const isDawn = (curHour >= sr - 1.0 && curHour <= sr + 1.5) || (curHour >= ss - 1.0 && curHour <= ss + 1.2);
+    const isDay = curHour >= sr && curHour <= ss;
+
+    const match =
+      habit.time === "all" ||
+      (habit.time === "night" && isNight) ||
+      (habit.time === "day" && isDay) ||
+      (habit.time === "dawn" && (isDawn || isNight));
+
+    if (match) {
+      return {
+        cls: "fit-good",
+        text: "🟢 지금 유리",
+        reason: `${curMonth}월 제철 + 선호 시간대(${habit.label}) + 바람 양호(${wind != null ? wind.toFixed(1) + "m/s" : "확인 중"})!`
+      };
+    }
+    if (habit.time === "night") {
+      return { cls: "fit-wait", text: "🌙 밤 유리", reason: `${curMonth}월 제철! 해진 뒤(${d0.sunset || "17:30"} 이후) 야간이 훨씬 유리해요.` };
+    }
+    if (habit.time === "day") {
+      return { cls: "fit-wait", text: "☀️ 낮 유리", reason: `${curMonth}월 제철! 해 뜬 뒤(${d0.sunrise || "07:30"}~${d0.sunset || "17:30"}) 낮 시간이 유리해요.` };
+    }
+    return { cls: "fit-wait", text: "🌅 물돌이·새벽", reason: `${curMonth}월 제철! 동트기 전·해질녘 물돌이 시간대가 가장 유리해요.` };
+  }
+
+  function buildSpeciesSlotTable(name, cond) {
+    const curMonth = new Date().getMonth() + 1;
+    const s = SPECIES_SEASONS[name];
+    const inSeason = s && Array.isArray(s.months) && s.months.includes(curMonth);
+    const habit = SPECIES_HABIT[name] || { time: "all", flow: "any", label: "전 시간대" };
+    const hourly = cond && cond.weather && Array.isArray(cond.weather.hourly_7d) ? cond.weather.hourly_7d : [];
+    const tDays = cond && cond.tide && Array.isArray(cond.tide.days) ? cond.tide.days : [];
+    const now = new Date();
+
+    const slots = [
+      { label: "새벽", h: 5, kind: "dawn" },
+      { label: "오전", h: 10, kind: "day" },
+      { label: "오후", h: 15, kind: "day" },
+      { label: "초저녁", h: 19, kind: "night" },
+      { label: "심야", h: 23, kind: "night" },
+    ];
+
+    function windAt(dayOffset, hour) {
+      const target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset, hour, 0, 0).getTime();
+      let best = null, bd = Infinity;
+      for (const hp of hourly) {
+        const ts = hp.full_time ? Date.parse(hp.full_time) : NaN;
+        if (!Number.isFinite(ts)) continue;
+        const d = Math.abs(ts - target);
+        if (d < bd) { bd = d; best = hp; }
+      }
+      return best && bd <= 180 * 60000 && best.wind_ms != null ? Number(best.wind_ms) : null;
+    }
+
+    function scoreSlot(kind, wind) {
+      if (!inSeason) return { cls: "slot-off", txt: "비시즌" };
+      if (wind != null && wind > 8.0) return { cls: "slot-bad", txt: `강풍 ${wind.toFixed(0)}m` };
+      const goodTime = habit.time === "all" || habit.time === kind || (habit.time === "dawn" && (kind === "dawn" || kind === "night"));
+      if (wind != null && wind > 5.0) return { cls: "slot-ok", txt: `${wind.toFixed(1)}m 주의` };
+      if (goodTime) return { cls: "slot-good", txt: wind != null ? `추천 ${wind.toFixed(1)}m` : "추천" };
+      return { cls: "slot-ok", txt: wind != null ? `보통 ${wind.toFixed(1)}m` : "보통" };
+    }
+
+    const headRow = slots.map(sl => `<th>${sl.label}</th>`).join("");
+    const dayRows = [0, 1].map(off => {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + off);
+      const dayLbl = off === 0 ? `오늘` : `내일`;
+      const mul = tDays[off] && tDays[off].mul ? `(${tDays[off].mul})` : "";
+      const tds = slots.map(sl => {
+        const w = windAt(off, sl.h);
+        const r = scoreSlot(sl.kind, w);
+        return `<td><span class="slot-pill ${r.cls}">${r.txt}</span></td>`;
+      }).join("");
+      return `<tr><td style="font-weight:700;text-align:left;white-space:nowrap">${dayLbl}<br><span style="font-size:10px;color:#64748B;font-weight:500">${d.getMonth()+1}/${d.getDate()}${mul}</span></td>${tds}</tr>`;
+    }).join("");
+
+    return `
+      <table class="fish-slot-table">
+        <thead><tr><th style="text-align:left">구분</th>${headRow}</tr></thead>
+        <tbody>${dayRows}</tbody>
+      </table>
+      <div style="font-size:10.5px;color:#64748B;margin-top:5px;">※ 습성·풍속(5m/s 기준)·물때 참고 지수 (실시간 조황 아님)</div>
+    `;
+  }
+
   function renderSpotFishPhotos(spot) {
     const grid = document.getElementById("spotFishPhotoGrid");
     const note = document.getElementById("spotFishSeasonNote");
     if (!grid) return;
     const curMonth = new Date().getMonth() + 1;
+    const cond = window._latestCond || null;
 
     const rawSpecies = Array.isArray(spot.species) && spot.species.length
       ? spot.species
       : ["감성돔", "볼락", "벵에돔", "참돔", "무늬오징어"];
 
-    // Show ALL actual species of this exact spot (no fake fallbacks, no 6-tile cap)
     const unique = [];
     for (const nm of rawSpecies) {
       if (FISH_IMG_MAP[nm] && !unique.includes(nm)) unique.push(nm);
     }
-    if (note) note.textContent = `${unique.length}종 · ${curMonth}월 주력 우선`;
+    if (note) note.textContent = `${unique.length}종 · 실시간 적합도`;
 
     unique.sort((a, b) => {
       const sa = SPECIES_SEASONS[a];
@@ -2985,9 +3197,7 @@
     });
 
     grid.innerHTML = unique.map(nm => {
-      const s = SPECIES_SEASONS[nm];
-      const isPeak = s && Array.isArray(s.months) && s.months.includes(curMonth);
-      const badgeText = isPeak ? `${curMonth}월 주력` : (s ? s.label : "남해권");
+      const fit = getSpeciesLiveFit(nm, cond);
       return `
         <button type="button" class="fish-photo-tile" data-fish="${esc(nm)}">
           <div class="fish-photo-img-wrap">
@@ -2995,7 +3205,7 @@
           </div>
           <div class="fish-photo-foot">
             <span class="fish-photo-name">${esc(nm)}</span>
-            <span class="fish-photo-badge ${isPeak ? "peak" : ""}">${esc(badgeText)}</span>
+            <span class="fish-photo-badge ${fit.cls}">${esc(fit.text)}</span>
           </div>
         </button>
       `;
@@ -3061,10 +3271,18 @@
       ? [reg.closed ? `금어기 ${reg.closed}` : "금어기 없음", reg.size ? `금지체장 ${reg.size}` : "금지체장 없음"].join(" · ")
       : "별도 금지체장·금어기 정보 확인 필요";
 
+    const cond = window._latestCond || null;
+    const fit = getSpeciesLiveFit(name, cond);
+    const slotTableHtml = buildSpeciesSlotTable(name, cond);
+
     document.getElementById("fishModalRows").innerHTML = `
       <div class="fish-modal-row">
-        <div class="fish-modal-label">주요 시즌</div>
-        <div>${esc(s ? s.label : "사계절")}${isPeak ? ` (지금 ${curMonth}월 제철!)` : ""}</div>
+        <div class="fish-modal-label">지금 시간대 · 바람 적합도</div>
+        <div><strong>${esc(fit.text)}</strong> — ${esc(fit.reason)}</div>
+      </div>
+      <div class="fish-modal-row">
+        <div class="fish-modal-label">오늘 · 내일 시간대별 추천</div>
+        ${slotTableHtml}
       </div>
       <div class="fish-modal-row">
         <div class="fish-modal-label">노릴 수심 · 포인트 층</div>
@@ -3151,6 +3369,9 @@
   }
 
   function renderConditions(data) {
+    window._latestCond = data;
+    const curSpotForFish = SPOTS.find(s => s.id === state.selectedId);
+    if (curSpotForFish) renderSpotFishPhotos(curSpotForFish);
     if (data && data.spot) {
       const idx = SPOTS.findIndex(s => s.id === data.spot.id);
       if (idx !== -1) SPOTS[idx] = { ...SPOTS[idx], ...data.spot };
