@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, viewport-fit=cover">
 <title>남해 방파제 포인트</title>
 <style>
   :root {
@@ -1113,8 +1113,9 @@
     display: flex;
     flex-direction: column;
     max-width: 100%;
+    width: 100%;
     height: 100dvh;
-    padding: 8px 8px env(safe-area-inset-bottom, 8px);
+    padding: 8px clamp(8px, 1.5vw, 14px) max(8px, env(safe-area-inset-bottom, 8px));
     gap: 8px;
     overflow: hidden;
   }
@@ -1169,11 +1170,11 @@
   body.view-detail .shell {
     display: flex;
     flex-direction: column;
-    max-width: 780px;
+    max-width: 1120px;
     width: 100%;
     min-width: 0;
     margin: 0 auto;
-    padding: 12px 14px calc(32px + env(safe-area-inset-bottom, 0px));
+    padding: 14px clamp(12px, 2.5vw, 24px) calc(32px + env(safe-area-inset-bottom, 0px));
     overflow-x: hidden;
   }
   body.view-detail .left-col {
@@ -1185,7 +1186,22 @@
     width: 100%;
     min-width: 0;
     max-width: 100%;
-    gap: 12px;
+    gap: 14px;
+  }
+  @media (min-width: 720px) {
+    body.view-detail .right-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 14px;
+    }
+    body.view-detail .back-to-map-bar,
+    body.view-detail #heroCard,
+    body.view-detail #fishGuideCard,
+    body.view-detail #regCard,
+    body.view-detail .ask-link {
+      grid-column: 1 / -1;
+    }
   }
   body.view-detail .hero,
   body.view-detail .card {
