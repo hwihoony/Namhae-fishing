@@ -127,6 +127,116 @@ def cache_set(key, payload):
         return time.time()
 
 
+def fetch_weather_metno(lat, lon):
+    from datetime import timedelta, timezone
+    kst = timezone(timedelta(hours=9))
+    resp = requests.get(
+        "https://api.met.no/weatherapi/locationforecast/2.0/compact",
+        params={"lat": round(lat, 4), "lon": round(lon, 4)},
+        headers={"User-Agent": "NamhaeFishingApp/1.0 github.com/hwihoony/Namhae-fishing"},
+        timeout=8,
+    )
+    resp.raise_for_status()
+    ts_list = (resp.json().get("properties") or {}).get("timeseries") or []
+    if not ts_list:
+        raise ValueError("Empty met.no timeseries")
+
+    def sym_to_cond(sym):
+        s = (sym or "").lower()
+        if "thunder" in s: return "Thunderstorm"
+        if "snow" in s or "sleet" in s: return "Flurries"
+        if "heavyrain" in s: return "Heavy Rain"
+        if "rain" in s or "drizzle" in s: return "Rain"
+        if "fog" in s: return "Foggy"
+        if "partlycloudy" in s: return "Partly Cloudy"
+        if "cloudy" in s: return "Cloudy"
+        if "fair" in s: return "Mostly Clear"
+        return "Clear"
+
+    hourly_7d = []
+    daily_buckets = {}
+    for item in ts_list:
+        dt_utc = datetime.fromisoformat(item["time"].replace("Z", "+00:00"))
+        dt_kst = dt_utc.astimezone(kst)
+        ft = dt_kst.strftime("%Y-%m-%dT%H:%M")
+        dkey = dt_kst.strftime("%Y-%m-%d")
+        inst = (item.get("data") or {}).get("instant", {}).get("details") or {}
+        n1 = ((item.get("data") or {}).get("next_1_hours") or {})
+        n6 = ((item.get("data") or {}).get("next_6_hours") or {})
+        sym = ((n1.get("summary") or {}).get("symbol_code") or (n6.get("summary") or {}).get("symbol_code") or "")
+        precip = (n1.get("details") or {}).get("precipitation_amount")
+        pop = 0
+        if precip is not None:
+            pop = min(90, int(precip * 40)) if precip > 0 else 0
+        w_ms = round(float(inst["wind_speed"]), 1) if inst.get("wind_speed") is not None else None
+        temp_c = round(float(inst["air_temperature"]), 1) if inst.get("air_temperature") is not None else None
+        cond = sym_to_cond(sym)
+        entry = {
+            "time": ft[-5:],
+            "full_time": ft,
+            "condition": cond,
+            "temp_c": temp_c,
+            "pop": pop,
+            "wind_ms": w_ms,
+            "wind_kmh": round(w_ms * 3.6, 1) if w_ms is not None else None,
+        }
+        hourly_7d.append(entry)
+        daily_buckets.setdefault(dkey, []).append(entry)
+
+    first_inst = (ts_list[0].get("data") or {}).get("instant", {}).get("details") or {}
+    cur_w_ms = round(float(first_inst["wind_speed"]), 1) if first_inst.get("wind_speed") is not None else None
+    days = []
+    for ds in sorted(daily_buckets.keys())[:7]:
+        b = daily_buckets[ds]
+        temps = [x["temp_c"] for x in b if x["temp_c"] is not None]
+        winds = [x["wind_ms"] for x in b if x["wind_ms"] is not None]
+        pops = [x["pop"] for x in b]
+        try:
+            wd = WEEKDAY_KO[datetime.strptime(ds, "%Y-%m-%d").weekday()]
+        except Exception:
+            wd = ""
+        days.append({
+            "date": ds,
+            "weekday": wd,
+            "condition": b[len(b)//2]["condition"],
+            "high_c": max(temps) if temps else None,
+            "low_c": min(temps) if temps else None,
+            "pop": max(pops) if pops else 0,
+            "sunrise": None,
+            "sunset": None,
+            "wind_ms": max(winds) if winds else None,
+        })
+
+    return {
+        "place": None,
+        "time_zone": "Asia/Seoul",
+        "now": {
+            "time": hourly_7d[0]["full_time"],
+            "condition": hourly_7d[0]["condition"],
+            "temp_c": round(float(first_inst["air_temperature"]), 1) if first_inst.get("air_temperature") is not None else None,
+            "feels_c": round(float(first_inst["air_temperature"]), 1) if first_inst.get("air_temperature") is not None else None,
+            "humidity": round(float(first_inst["relative_humidity"])) if first_inst.get("relative_humidity") is not None else None,
+            "wind_kmh": round(cur_w_ms * 3.6, 1) if cur_w_ms is not None else None,
+            "wind_ms": cur_w_ms,
+            "wind_dir": deg_to_dir(first_inst.get("wind_from_direction")),
+            "uv": None,
+        },
+        "hours": hourly_7d[:24],
+        "hourly_7d": hourly_7d,
+        "days": days,
+        "attribution": "MET Norway",
+        "air_quality": {
+            "available": False,
+            "station": None,
+            "pm10": None,
+            "pm10_grade": None,
+            "pm25": None,
+            "pm25_grade": None,
+            "attribution": "",
+        },
+    }
+
+
 def fetch_weather(lat, lon):
     key = f"wx7_om:{lat:.4f},{lon:.4f}"
     cached, ts = cache_get(key, WEATHER_TTL)
@@ -261,8 +371,14 @@ def fetch_weather(lat, lon):
         }
         ts = cache_set(key, trimmed)
         return trimmed, ts, None
-    except Exception as e:
-        return None, None, f"날씨 조회 지연: {type(e).__name__}"
+    except Exception:
+        # Automatic fallback to MET Norway (zero API key, no shared-IP rate limit)
+        try:
+            fallback = fetch_weather_metno(lat, lon)
+            ts = cache_set(key, fallback)
+            return fallback, ts, None
+        except Exception as e2:
+            return None, None, f"날씨 조회 지연: {type(e2).__name__}"
 
 
 def parse_tide_events(cell_html):
