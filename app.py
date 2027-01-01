@@ -338,7 +338,29 @@ def fetch_tide(station):
 
 @app.get("/")
 def index():
-    return send_from_directory(STATIC_DIR, "index.html")
+    with open(os.path.join(STATIC_DIR, "index.html"), "r", encoding="utf-8") as f:
+        html = f.read()
+    compact = [
+        {
+            "id": s["id"],
+            "title": s["title"],
+            "sea": s["sea"],
+            "city": s["city"],
+            "lat": round(s["lat"], 5),
+            "lon": round(s["lon"], 5),
+            "type": s["type"],
+            "depth": s.get("depth", ""),
+        }
+        for s in SPOTS
+    ]
+    payload_json = json.dumps(
+        {"spots": compact, "default_spot_id": "geoje-jisepo"},
+        ensure_ascii=False,
+        separators=(",", ":"),
+    ).replace("</", "<\\/")
+    inject = f"<script>window.initialData={payload_json};</script>\n</head>"
+    html = html.replace("</head>", inject, 1)
+    return Response(html, mimetype="text/html; charset=utf-8", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/api/load")
