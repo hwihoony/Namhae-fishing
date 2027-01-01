@@ -1279,6 +1279,99 @@
       background: rgba(255,255,255,.92);
     }
   }
+  .fish-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(15, 23, 42, 0.52);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .fish-modal-backdrop.open { display: flex; }
+  .fish-modal {
+    width: 100%;
+    max-width: 390px;
+    background: #FFFFFF;
+    color: #111214;
+    border-radius: 22px;
+    padding: 20px 18px 18px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.28);
+    animation: fishModalPop .18s ease-out;
+  }
+  @keyframes fishModalPop {
+    from { opacity: 0; transform: scale(.94) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .fish-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .fish-modal-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .fish-modal-name {
+    font-size: 20px;
+    font-weight: 800;
+    color: #111214;
+  }
+  .fish-modal-close {
+    border: 0;
+    background: #F1F5F9;
+    color: #334155;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .fish-modal-img-box {
+    width: 100%;
+    height: 150px;
+    background: #F4F6F9;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+  .fish-modal-img {
+    max-width: 88%;
+    max-height: 132px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    filter: contrast(1.06) brightness(1.05);
+  }
+  .fish-modal-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fish-modal-row {
+    background: #F8FAFC;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .fish-modal-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748B;
+    margin-bottom: 2px;
+  }
+  .fish-modal-reg {
+    background: #FEF2F2;
+    color: #991B1B;
+  }
+  .fish-modal-reg .fish-modal-label { color: #B91C1C; }
   .back-to-map-bar {
     display: flex;
     align-items: center;
@@ -2909,12 +3002,93 @@
     }).join("");
 
     grid.querySelectorAll(".fish-photo-tile").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const gCard = document.getElementById("fishGuideCard") || document.getElementById("regCard");
-        if (gCard) gCard.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
+      btn.addEventListener("click", () => openFishModal(btn.dataset.fish));
     });
   }
+
+  const FISH_QUICK_GUIDE = {
+    "감성돔": { depth: "바닥~중하층 (수중여·방파제 끝단)", gear: "크릴·갯지렁이 / 릴찌낚시(반유동)·원투" },
+    "볼락": { depth: "중~바닥층 (야간 가로등·석축 주변)", gear: "청갯지렁이·볼락 웜(지그헤드 1~2g)" },
+    "벵에돔": { depth: "상~중층 (조류 합수점·거품 띠)", gear: "크릴·빵가루 / 저부력 구멍찌 0~B" },
+    "참돔": { depth: "중~바닥층 (깊은 물골·외항 끝)", gear: "크릴·혼무시 / 릴찌·타이라바·원투" },
+    "돌돔": { depth: "바닥 직벽·테트라포드 틈", gear: "참갯지렁이·성게·게 / 돌돔 원투·민장대" },
+    "학꽁치": { depth: "표층~1m (조류 타는 외항·내항)", gear: "곤쟁이·크릴 / 연주찌·막대찌 학꽁치 채비" },
+    "학공치": { depth: "표층~1m (조류 타는 외항·내항)", gear: "곤쟁이·크릴 / 연주찌·막대찌 학꽁치 채비" },
+    "호래기": { depth: "전층 (야간 가로등·집어등 명암 경계)", gear: "민물새우(2단 대바늘)·1.5~1.8호 에기·스테" },
+    "무늬오징어": { depth: "중~바닥 해초대 주변", gear: "에기 3.0~3.5호 (에깅)" },
+    "갑오징어": { depth: "바닥 뻘·모래·자갈층", gear: "에기 2.5~3.0호 / 다운샷·가지채비" },
+    "전갱이": { depth: "중~상층 (야간 가로등 회유)", gear: "아징 웜·카드채비(사비키)·크릴" },
+    "고등어": { depth: "상~중층 (물골·회유성)", gear: "카드채비·크릴·메탈지그" },
+    "갈치": { depth: "중~상층 (야간 집어등)", gear: "꽁치살·텐야·지그헤드 웜" },
+    "삼치": { depth: "상~중층 (새벽·해질녘)", gear: "메탈지그·미노우 캐스팅" },
+    "방어": { depth: "중~표층 (수심 깊은 외항)", gear: "메탈지그·생미끼 흘림" },
+    "우럭": { depth: "바닥 암초·테트라포드 틈", gear: "청갯지렁이·오징어살·쉐드웜" },
+    "노래미": { depth: "바닥 수초·돌 틈", gear: "청갯지렁이·원투·구멍치기" },
+    "쥐치": { depth: "중~바닥층 (방파제 벽면)", gear: "크릴·갯지렁이 / 작은 바늘(감성돔 1~2호)" },
+    "참문어": { depth: "바닥 돌·어초·석축", gear: "문어 에기·왕눈이 에기·게" },
+    "문어": { depth: "바닥 돌·어초·석축", gear: "문어 에기·왕눈이 에기·게" },
+    "도다리": { depth: "모래·펄 바닥층", gear: "청갯지렁이 / 원투 묶음추" },
+    "가자미": { depth: "모래·펄 바닥층", gear: "청갯지렁이 / 원투 묶음추" },
+    "광어": { depth: "모래·자갈 바닥 경계", gear: "생미끼·미노우·다운샷 웜" },
+    "붕장어": { depth: "야간 펄·모래 바닥층", gear: "오징어살·정어리 / 원투" },
+    "숭어": { depth: "표층~중층 (내항·항구)", gear: "크릴·빵가루 / 훌치기·릴찌" },
+    "전어": { depth: "상~중층 (내만·항구)", gear: "카드채비(사비키) · 집어제" },
+    "낙지": { depth: "야간 펄·자갈 바닥", gear: "낙지 호래기채비·에기·게" },
+    "주꾸미": { depth: "모래·자갈·조개껍질 바닥", gear: "에자·왕눈이 에기" },
+    "쭈꾸미": { depth: "모래·자갈·조개껍질 바닥", gear: "에자·왕눈이 에기" },
+  };
+
+  function openFishModal(name) {
+    const bd = document.getElementById("fishModalBackdrop");
+    if (!bd || !name) return;
+    const curMonth = new Date().getMonth() + 1;
+    const s = SPECIES_SEASONS[name];
+    const isPeak = s && Array.isArray(s.months) && s.months.includes(curMonth);
+    const guide = FISH_QUICK_GUIDE[name] || { depth: "남해 방파제 연안 전층", gear: "크릴·청갯지렁이·루어 범용 채비" };
+    const reg = (typeof REGULATIONS !== "undefined" ? REGULATIONS : []).find(r =>
+      r.name === name || r.name.includes(name) || (name === "학공치" && r.name.includes("학꽁치")) || (name === "쭈꾸미" && r.name.includes("주꾸미"))
+    );
+
+    document.getElementById("fishModalName").textContent = name;
+    const badge = document.getElementById("fishModalBadge");
+    badge.textContent = isPeak ? `${curMonth}월 주력` : (s ? s.label : "남해권");
+    badge.className = "fish-photo-badge" + (isPeak ? " peak" : "");
+    const img = document.getElementById("fishModalImg");
+    img.src = FISH_IMG_MAP[name] || "";
+    img.alt = name;
+
+    const regText = reg
+      ? [reg.closed ? `금어기 ${reg.closed}` : "금어기 없음", reg.size ? `금지체장 ${reg.size}` : "금지체장 없음"].join(" · ")
+      : "별도 금지체장·금어기 정보 확인 필요";
+
+    document.getElementById("fishModalRows").innerHTML = `
+      <div class="fish-modal-row">
+        <div class="fish-modal-label">주요 시즌</div>
+        <div>${esc(s ? s.label : "사계절")}${isPeak ? ` (지금 ${curMonth}월 제철!)` : ""}</div>
+      </div>
+      <div class="fish-modal-row">
+        <div class="fish-modal-label">노릴 수심 · 포인트 층</div>
+        <div>${esc(guide.depth)}</div>
+      </div>
+      <div class="fish-modal-row">
+        <div class="fish-modal-label">추천 미끼 · 채비</div>
+        <div>${esc(guide.gear)}</div>
+      </div>
+      <div class="fish-modal-row fish-modal-reg">
+        <div class="fish-modal-label">금어기 · 금지체장 (수산자원관리법)</div>
+        <div>${esc(regText)}</div>
+      </div>
+    `;
+    bd.classList.add("open");
+  }
+
+  (function bindFishModalClose() {
+    const bd = document.getElementById("fishModalBackdrop");
+    const cl = document.getElementById("fishModalClose");
+    if (!bd) return;
+    if (cl) cl.addEventListener("click", () => bd.classList.remove("open"));
+    bd.addEventListener("click", e => { if (e.target === bd) bd.classList.remove("open"); });
+  })();
 
   function renderStaticDetail(spot) {
     const curM = getCurrentMonth();
@@ -3334,5 +3508,20 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 }
 </script>
+<div class="fish-modal-backdrop" id="fishModalBackdrop" role="dialog" aria-modal="true">
+  <div class="fish-modal">
+    <div class="fish-modal-head">
+      <div class="fish-modal-title-row">
+        <span class="fish-modal-name" id="fishModalName">-</span>
+        <span class="fish-photo-badge" id="fishModalBadge">-</span>
+      </div>
+      <button type="button" class="fish-modal-close" id="fishModalClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="fish-modal-img-box">
+      <img class="fish-modal-img" id="fishModalImg" src="" alt="">
+    </div>
+    <div class="fish-modal-rows" id="fishModalRows"></div>
+  </div>
+</div>
 </body>
 </html>
