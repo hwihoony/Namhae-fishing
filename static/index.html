@@ -3128,6 +3128,12 @@
     return Number(p[0]) + Number(p[1]) / 60;
   }
 
+  function getLiveReportInfo(name) {
+    const lr = (window.initialData && window.initialData.live_reports) || null;
+    if (!lr || !lr.species) return null;
+    return lr.species[name] || null;
+  }
+
   function getSpeciesLiveFit(name, cond, overrideTs, overrideWind) {
     const targetMs = Number.isFinite(overrideTs) ? overrideTs : (Number.isFinite(window._focusTs) ? window._focusTs : Date.now());
     const now = new Date(targetMs);
@@ -3135,10 +3141,11 @@
     const curHour = now.getHours() + now.getMinutes() / 60;
     const hhLabel = `${String(now.getHours()).padStart(2,"0")}:00`;
     const s = SPECIES_SEASONS[name];
-    const inSeason = s && Array.isArray(s.months) && s.months.includes(curMonth);
+    const lr = getLiveReportInfo(name);
+    const inSeason = Boolean(lr) || (s && Array.isArray(s.months) && s.months.includes(curMonth));
     const habit = SPECIES_HABIT[name] || { time: "all", flow: "any", label: "물돌이 전후" };
     if (!inSeason) {
-      return { hot: false, windBad: false, cls: "fit-off", text: s ? s.label : "비시즌", reason: `현재 ${curMonth}월은 주력 시즌(${s ? s.label : "-"})이 아니에요.` };
+      return { hot: false, windBad: false, cls: "fit-off", text: "조행기 없음", reason: `최근 조행기에서 미확인 어종이에요 (통상 시즌: ${s ? s.label : "-"}).` };
     }
     const d0 = cond && cond.weather && cond.weather.days && cond.weather.days[0] ? cond.weather.days[0] : {};
     const sr = hmToHour(d0.sunrise, 7.5);
@@ -3367,7 +3374,20 @@
       ? [reg.closed ? `금어기 ${reg.closed}` : "금어기 없음", reg.size ? `금지체장 ${reg.size}` : "금지체장 없음"].join(" · ")
       : "별도 금지체장·금어기 정보 확인 필요";
 
+    const lr = getLiveReportInfo(name);
+    const lrMeta = (window.initialData && window.initialData.live_reports) || null;
+    const lrRowHtml = lr
+      ? `<div class="fish-modal-row">
+          <div class="fish-modal-label">🔥 최근 유튜브 · 조행기 확인 (${esc(lr.status || "확인")} · ${esc(lr.date || (lrMeta && lrMeta.updated_at) || "")})</div>
+          <div>${esc(lr.summary || "")}</div>
+        </div>`
+      : `<div class="fish-modal-row">
+          <div class="fish-modal-label">최근 유튜브 · 조행기</div>
+          <div>최근 공개 조행기에서는 아직 확인되지 않았어요${s && s.label ? ` (통상 시즌: ${esc(s.label)})` : ""}.</div>
+        </div>`;
+
     document.getElementById("fishModalRows").innerHTML = `
+      ${lrRowHtml}
       <div class="fish-modal-row">
         <div class="fish-modal-label">지금 시간대 · 바람 적합도</div>
         <div><strong>${esc(fit.text)}</strong> — ${esc(fit.reason)}</div>
@@ -3401,16 +3421,25 @@
 
   function renderStaticDetail(spot) {
     const curM = getCurrentMonth();
-    const sortedSp = sortSpeciesBySeason(spot.species || []);
-    const hasIn = sortedSp.some(x => x.inSeason);
+    const lrMeta = (window.initialData && window.initialData.live_reports) || null;
+    const rawSp = Array.isArray(spot.species) ? spot.species : [];
+    const sortedSp = rawSp.map(nm => {
+      const lr = getLiveReportInfo(nm);
+      const s = SPECIES_SEASONS[nm];
+      const inSeason = Boolean(lr) || (s && Array.isArray(s.months) && s.months.includes(curM));
+      return { name: nm, inSeason, lr, label: lr ? (lr.status || "조행기 확인") : (s ? s.label : "") };
+    }).sort((a, b) => (b.lr ? 2 : (b.inSeason ? 1 : 0)) - (a.lr ? 2 : (a.inSeason ? 1 : 0)));
+    const hasLr = sortedSp.some(x => x.lr);
     els.heroName.textContent = spot.title;
     els.heroSub.textContent = `${spot.sea} · ${spot.city} · ${spot.type}`;
     els.spotLevel.textContent = spot.level || "";
     els.speciesWrap.innerHTML = sortedSp.map(x =>
-      x.inSeason
-        ? `<span class="species-pill in-season">${esc(x.name)}<span class="species-season-tag">${curM}월 주력</span></span>`
-        : `<span class="species-pill off-season">${esc(x.name)}${x.label ? `<span class="species-season-tag">${esc(x.label)}</span>` : ""}</span>`
-    ).join("") + `<div class="season-note">※ ${curM}월 남해 일반 시즌 기준 우선 표시${hasIn ? " (실시간 조황 아님)" : " · 현재 주력 시즌 외 어종"}</div>`;
+      x.lr
+        ? `<span class="species-pill in-season">${esc(x.name)}<span class="species-season-tag">🔥 ${esc(x.lr.status || "조행기 확인")}</span></span>`
+        : (x.inSeason
+            ? `<span class="species-pill in-season">${esc(x.name)}<span class="species-season-tag">${curM}월 시즌</span></span>`
+            : `<span class="species-pill off-season">${esc(x.name)}${x.label ? `<span class="species-season-tag">${esc(x.label)}</span>` : ""}</span>`)
+    ).join("") + `<div class="season-note">※ ${hasLr ? `${esc((lrMeta && lrMeta.updated_at) || "")} 업데이트 · 유튜브·조행기 기반 우선 표시 (매일 오전 7시 자동 갱신)` : `${curM}월 일반 시즌 기준`}</div>`;
     els.factGrid.innerHTML = `
       <div class="fact-box"><div class="fact-label">추천 미끼·채비</div><div class="fact-val">${esc(spot.baits)}</div></div>
       <div class="fact-box"><div class="fact-label">평균 수심</div><div class="fact-val">${esc(spot.depth || "-")}</div></div>

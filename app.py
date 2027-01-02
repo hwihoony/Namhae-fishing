@@ -18,6 +18,7 @@ DB_PATH = os.path.join(DATA_DIR, "fishing_cache.db")
 app = Flask(__name__, static_folder=STATIC_DIR, static_url_path="")
 
 from spots_data import SPOTS
+from live_reports import LIVE_REPORTS
 SPOT_BY_ID = {s["id"]: s for s in SPOTS}
 
 WEATHER_TTL = 20 * 60   # 20 minutes
@@ -536,7 +537,7 @@ def index():
         for s in SPOTS
     ]
     payload_json = json.dumps(
-        {"spots": compact, "default_spot_id": "geoje-jisepo"},
+        {"spots": compact, "default_spot_id": "geoje-jisepo", "live_reports": LIVE_REPORTS},
         ensure_ascii=False,
         separators=(",", ":"),
     ).replace("</", "<\\/")
@@ -563,7 +564,7 @@ def load():
     ]
     return app.response_class(
         response=json.dumps(
-            {"spots": compact, "default_spot_id": "geoje-jisepo"},
+            {"spots": compact, "default_spot_id": "geoje-jisepo", "live_reports": LIVE_REPORTS},
             ensure_ascii=False,
             separators=(",", ":"),
         ),
