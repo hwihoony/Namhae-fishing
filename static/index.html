@@ -3706,8 +3706,18 @@
     document.body.classList.remove("view-map", "view-detail");
     document.body.classList.add(mode === "detail" ? "view-detail" : "view-map");
     if (mode === "map") {
+      try {
+        sessionStorage.setItem("viewMode", "map");
+        history.replaceState(null, "", location.pathname + location.search);
+      } catch (e) {}
       requestAnimationFrame(() => renderPinMap());
     } else {
+      try {
+        sessionStorage.setItem("viewMode", "detail");
+        if (state.selectedId) {
+          history.replaceState(null, "", "#spot=" + encodeURIComponent(state.selectedId));
+        }
+      } catch (e) {}
       window.scrollTo(0, 0);
     }
   }
@@ -3858,11 +3868,21 @@
   if (tideTimer) clearInterval(tideTimer);
   tideTimer = setInterval(updateLiveTideStatus, 60000);
   if (SPOTS.length) {
-    const startSpot = SPOTS.find(s => s.id === state.selectedId) || SPOTS[0];
+    const hashMatch = (location.hash || "").match(/^#spot=([^&]+)/);
+    const hashId = hashMatch ? decodeURIComponent(hashMatch[1]) : null;
+    const savedDetail = (() => {
+      try { return sessionStorage.getItem("viewMode") === "detail"; } catch (e) { return false; }
+    })();
+    const startId = (hashId && SPOTS.some(s => s.id === hashId)) ? hashId : state.selectedId;
+    const startSpot = SPOTS.find(s => s.id === startId) || SPOTS[0];
     state.selectedId = startSpot.id;
     renderList();
     renderStaticDetail(startSpot);
-    loadConditions(startSpot.id, false);
+    const openDetailOnLoad = Boolean((hashId && SPOTS.some(s => s.id === hashId)) || savedDetail);
+    if (openDetailOnLoad) {
+      setViewMode("detail");
+    }
+    loadConditions(startSpot.id, openDetailOnLoad);
   }
 })();
 </script>
