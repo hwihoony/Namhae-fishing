@@ -3142,10 +3142,11 @@
     const hhLabel = `${String(now.getHours()).padStart(2,"0")}:00`;
     const s = SPECIES_SEASONS[name];
     const lr = getLiveReportInfo(name);
-    const inSeason = Boolean(lr) || (s && Array.isArray(s.months) && s.months.includes(curMonth));
+    const lrActive = Boolean(lr && (lr.status === "활발" || lr.status === "조황 확인"));
+    const inSeason = lrActive;
     const habit = SPECIES_HABIT[name] || { time: "all", flow: "any", label: "물돌이 전후" };
     if (!inSeason) {
-      return { hot: false, windBad: false, cls: "fit-off", text: "조행기 없음", reason: `최근 조행기에서 미확인 어종이에요 (통상 시즌: ${s ? s.label : "-"}).` };
+      return { hot: false, windBad: false, cls: "fit-off", text: "비주력", reason: `최근 조행기에서 활발히 확인되지 않은 어종이에요 (통상 시즌: ${s ? s.label : "-"}).` };
     }
     const d0 = cond && cond.weather && cond.weather.days && cond.weather.days[0] ? cond.weather.days[0] : {};
     const sr = hmToHour(d0.sunrise, 7.5);
@@ -3426,9 +3427,9 @@
     const sortedSp = rawSp.map(nm => {
       const lr = getLiveReportInfo(nm);
       const s = SPECIES_SEASONS[nm];
-      const inSeason = Boolean(lr) || (s && Array.isArray(s.months) && s.months.includes(curM));
+      const inSeason = Boolean(lr && (lr.status === "활발" || lr.status === "조황 확인"));
       return { name: nm, inSeason, lr, label: lr ? (lr.status || "조행기 확인") : (s ? s.label : "") };
-    }).sort((a, b) => (b.lr ? 2 : (b.inSeason ? 1 : 0)) - (a.lr ? 2 : (a.inSeason ? 1 : 0)));
+    }).sort((a, b) => (b.inSeason ? 2 : (b.lr ? 1 : 0)) - (a.inSeason ? 2 : (a.lr ? 1 : 0)));
     const hasLr = sortedSp.some(x => x.lr);
     els.heroName.textContent = spot.title;
     els.heroSub.textContent = `${spot.sea} · ${spot.city} · ${spot.type}`;
@@ -3587,7 +3588,9 @@
       const aq = wx.air_quality || {};
       els.heroTemp.textContent = now.temp_c != null ? `${now.temp_c}°` : "--°";
       els.heroWind.textContent = now.wind_ms != null ? `${now.wind_ms}m/s ${dirToKo(now.wind_dir)}` : "-";
-      els.heroSun.textContent = (d0.sunrise && d0.sunset) ? `☀️ ${d0.sunrise} · 🌙 ${d0.sunset}` : "-";
+      els.heroSun.innerHTML = (d0.sunrise && d0.sunset)
+        ? `<span style="display:inline-block;line-height:1.25;font-size:12.5px;">☀️ ${esc(d0.sunrise)}<br>🌙 ${esc(d0.sunset)}</span>`
+        : "-";
       els.heroAir.textContent = aq.available && aq.pm25_grade ? `초미세 ${aq.pm25_grade}` : "조회 중...";
       const _aqSpot = (data && data.spot) || SPOTS.find(s => s.id === state.selectedId);
       if (!aq.available && _aqSpot && _aqSpot.lat != null && _aqSpot.lon != null) {
