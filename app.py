@@ -660,6 +660,29 @@ def map_tile(z, x, y):
         return Response(status=502)
 
 
+@app.route("/privacy")
+def privacy_policy():
+    return send_from_directory(app.static_folder, "privacy.html")
+
+
+@app.route("/.well-known/assetlinks.json")
+def assetlinks():
+    # Google Play TWA(PWABuilder) 패키징 후 SHA-256 인증서 지문을 넣어 활성화합니다.
+    payload = [
+        {
+            "relation": ["delegate_permission/common.handle_all_urls"],
+            "target": {
+                "namespace": "android_app",
+                "package_name": "com.namhaefishing.app",
+                "sha256_cert_fingerprints": [
+                    "REPLACE_WITH_PWABUILDER_SHA256_FINGERPRINT"
+                ],
+            },
+        }
+    ]
+    return Response(json.dumps(payload, indent=2), mimetype="application/json")
+
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
