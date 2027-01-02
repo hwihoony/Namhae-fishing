@@ -2368,7 +2368,7 @@
       const gSp = isG ? bestSpeciesAtTs(ts).join("·") : "";
       if (els.heroGoldenBadge) {
         if (isG) {
-          els.heroGoldenBadge.textContent = `★ 적기${gSp ? " · " + gSp : ""}`;
+          els.heroGoldenBadge.textContent = `★ 좋음${gSp ? " · " + gSp : ""}`;
           els.heroGoldenBadge.classList.add("show");
         } else {
           els.heroGoldenBadge.textContent = "";
@@ -3146,7 +3146,7 @@
     const inSeason = lrActive;
     const habit = SPECIES_HABIT[name] || { time: "all", flow: "any", label: "물돌이 전후" };
     if (!inSeason) {
-      return { hot: false, windBad: false, cls: "fit-off", text: "비주력", reason: `최근 조행기에서 활발히 확인되지 않은 어종이에요 (통상 시즌: ${s ? s.label : "-"}).` };
+      return { hot: false, windBad: false, cls: "fit-off", text: "희박", reason: `최근 조행기에서 활발히 확인되지 않아 가능성이 희박해요 (통상 시즌: ${s ? s.label : "-"}).` };
     }
     const d0 = cond && cond.weather && cond.weather.days && cond.weather.days[0] ? cond.weather.days[0] : {};
     const sr = hmToHour(d0.sunrise, 7.5);
@@ -3184,7 +3184,7 @@
         hot: false,
         windBad: true,
         cls: "fit-wind",
-        text: "💨 바람 주의",
+        text: "나쁨",
         reason: `${hhLabel} 기준 ${match ? "선호 시간대는 맞지만 " : ""}풍속 ${wind.toFixed(1)}m/s(기준 5m/s 초과)로 바람이 강해요.`
       };
     }
@@ -3194,23 +3194,22 @@
         hot: true,
         windBad: false,
         cls: "fit-good",
-        text: "🟢 적기",
-        reason: `${hhLabel} 기준 선호 시간대(${habit.label}) + 바람 양호(${wind != null ? wind.toFixed(1) + "m/s" : "확인 중"})!`
+        text: "🟢 좋음",
+        reason: `${hhLabel} 기준 최근 조행기 확인 + 선호 시간대(${habit.label}) + 바람 양호(${wind != null ? wind.toFixed(1) + "m/s" : "확인 중"})!`
       };
     }
     if (habit.time === "night") {
-      return { hot: false, windBad: false, cls: "fit-wait", text: "🌙 밤 유리", reason: `${hhLabel}은 낮 시간대라 해진 뒤(${d0.sunset || "17:30"} 이후) 야간이 유리해요.` };
+      return { hot: false, windBad: false, cls: "fit-wait", text: "보통 · 밤", reason: `${hhLabel}은 낮 시간대라 해진 뒤(${d0.sunset || "17:30"} 이후) 야간이 더 좋아요.` };
     }
     if (habit.time === "day") {
-      return { hot: false, windBad: false, cls: "fit-wait", text: "☀️ 낮 유리", reason: `${hhLabel}은 야간이라 해 뜬 뒤(${d0.sunrise || "07:30"}~${d0.sunset || "17:30"}) 낮 시간이 유리해요.` };
+      return { hot: false, windBad: false, cls: "fit-wait", text: "보통 · 낮", reason: `${hhLabel}은 야간이라 해 뜬 뒤(${d0.sunrise || "07:30"}~${d0.sunset || "17:30"}) 낮 시간이 더 좋아요.` };
     }
-    return { hot: false, windBad: false, cls: "fit-wait", text: "🌅 물돌이", reason: `${hhLabel}보다 동트기 전·해질녘 물돌이 시간대가 더 유리해요.` };
+    return { hot: false, windBad: false, cls: "fit-wait", text: "보통", reason: `${hhLabel}보다 동트기 전·해질녘 물돌이 시간대가 더 좋아요.` };
   }
 
   function buildSpeciesSlotTable(name, cond) {
-    const curMonth = new Date().getMonth() + 1;
-    const s = SPECIES_SEASONS[name];
-    const inSeason = s && Array.isArray(s.months) && s.months.includes(curMonth);
+    const lr = getLiveReportInfo(name);
+    const inSeason = Boolean(lr && (lr.status === "활발" || lr.status === "조황 확인"));
     const habit = SPECIES_HABIT[name] || { time: "all", flow: "any", label: "전 시간대" };
     const hourly = cond && cond.weather && Array.isArray(cond.weather.hourly_7d) ? cond.weather.hourly_7d : [];
     const tDays = cond && cond.tide && Array.isArray(cond.tide.days) ? cond.tide.days : [];
@@ -3237,11 +3236,11 @@
     }
 
     function scoreSlot(kind, wind) {
-      if (!inSeason) return { cls: "slot-off", txt: "비시즌" };
-      if (wind != null && wind > 8.0) return { cls: "slot-bad", txt: `강풍 ${wind.toFixed(0)}m` };
+      if (!inSeason) return { cls: "slot-off", txt: "희박" };
+      if (wind != null && wind > 8.0) return { cls: "slot-bad", txt: `나쁨 ${wind.toFixed(0)}m` };
       const goodTime = habit.time === "all" || habit.time === kind || (habit.time === "dawn" && (kind === "dawn" || kind === "night"));
-      if (wind != null && wind > 5.0) return { cls: "slot-ok", txt: `${wind.toFixed(1)}m 주의` };
-      if (goodTime) return { cls: "slot-good", txt: wind != null ? `추천 ${wind.toFixed(1)}m` : "추천" };
+      if (wind != null && wind > 5.0) return { cls: "slot-bad", txt: `나쁨 ${wind.toFixed(1)}m` };
+      if (goodTime) return { cls: "slot-good", txt: wind != null ? `좋음 ${wind.toFixed(1)}m` : "좋음" };
       return { cls: "slot-ok", txt: wind != null ? `보통 ${wind.toFixed(1)}m` : "보통" };
     }
 
