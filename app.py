@@ -667,15 +667,14 @@ def privacy_policy():
 
 @app.route("/.well-known/assetlinks.json")
 def assetlinks():
-    # Google Play TWA(PWABuilder) 패키징 후 SHA-256 인증서 지문을 넣어 활성화합니다.
     payload = [
         {
             "relation": ["delegate_permission/common.handle_all_urls"],
             "target": {
                 "namespace": "android_app",
-                "package_name": "com.namhaefishing.app",
+                "package_name": "com.onrender.namhae_fishing.twa",
                 "sha256_cert_fingerprints": [
-                    "REPLACE_WITH_PWABUILDER_SHA256_FINGERPRINT"
+                    "DF:DE:85:51:4B:4E:D7:6E:9F:D4:AA:5E:A1:E3:3E:1B:83:23:29:3A:29:02:54:E8:9E:9D:8F:26:07:06:A9:A8"
                 ],
             },
         }
