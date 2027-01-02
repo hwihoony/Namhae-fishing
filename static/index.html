@@ -1664,7 +1664,10 @@
       <iframe id="mapFrame" class="map-frame" title="포인트 위성지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=34.837522,128.719081&z=17&t=k&output=embed"></iframe>
       <div class="map-meta">
         <span id="spotAddrFull"></span>
-        <a id="mapOpenLink" class="link-btn" target="_blank" rel="noopener" href="https://place.map.kakao.com/18553996">지도에서 열기</a>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <a id="windyOpenLink" class="link-btn" target="_blank" rel="noopener" style="background:rgba(14,165,233,0.18);border-color:rgba(56,189,248,0.45);color:#bae6fd;" href="https://www.windy.com/34.8375/128.7191?wind,34.8375,128.7191,11">💨 윈디 바람 지도</a>
+          <a id="mapOpenLink" class="link-btn" target="_blank" rel="noopener" href="https://place.map.kakao.com/18553996">지도에서 열기</a>
+        </div>
       </div>
     </div>
 
@@ -3458,6 +3461,12 @@
     els.spotAddrShort.textContent = spot.city;
     els.spotAddrFull.textContent = spot.address || spot.place_name || "";
     els.mapOpenLink.href = spot.maps_url || "#";
+    const windyEl = document.getElementById("windyOpenLink");
+    if (windyEl) {
+      const wLat = Number(spot.lat).toFixed(4);
+      const wLon = Number(spot.lon).toFixed(4);
+      windyEl.href = `https://www.windy.com/${wLat}/${wLon}?wind,${wLat},${wLon},11`;
+    }
 
     const mapKey = `${Number(spot.lat).toFixed(6)},${Number(spot.lon).toFixed(6)}`;
     if (mapKey !== lastMapKey) {

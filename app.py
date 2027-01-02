@@ -304,7 +304,7 @@ def fetch_air_quality_safe(lat, lon):
 
 
 def fetch_weather(lat, lon):
-    key = f"wx7_v2:{lat:.4f},{lon:.4f}"
+    key = f"wx7_ecmwf:{lat:.4f},{lon:.4f}"
     cached, ts = cache_get(key, WEATHER_TTL)
     if cached:
         return cached, ts, None
@@ -319,6 +319,7 @@ def fetch_weather(lat, lon):
                 "hourly": "temperature_2m,precipitation_probability,weather_code,wind_speed_10m",
                 "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,wind_speed_10m_max",
                 "wind_speed_unit": "ms",
+                "models": "ecmwf_ifs025",
                 "timezone": "Asia/Seoul",
                 "forecast_days": 7,
             },
@@ -424,7 +425,7 @@ def fetch_weather(lat, lon):
             "hours": today_hours,
             "hourly_7d": hourly_7d,
             "days": days,
-            "attribution": "Open-Meteo",
+            "attribution": "Open-Meteo (ECMWF · Windy 동일 모델)",
             "air_quality": {
                 "available": pm10 is not None or pm25 is not None,
                 "station": "주변 관측",
