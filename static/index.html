@@ -1239,6 +1239,11 @@
     border: 2px solid #22C55E;
     box-shadow: 0 4px 12px rgba(34, 197, 94, 0.18);
   }
+  .fish-photo-tile.tile-wait {
+    background: #FFFBEB;
+    border: 2px solid #F59E0B;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.16);
+  }
   .fish-photo-tile.tile-wind {
     background: #FEF2F2;
     border: 1.5px solid #FCA5A5;
@@ -1296,8 +1301,8 @@
     color: #B91C1C;
   }
   .fish-photo-badge.fit-wait {
-    background: #DBEAFE;
-    color: #1D4ED8;
+    background: #FEF3C7;
+    color: #B45309;
   }
   .fish-photo-badge.fit-off {
     background: #E5E7EB;
@@ -3290,13 +3295,13 @@
     const fits = {};
     unique.forEach(nm => { fits[nm] = getSpeciesLiveFit(nm, cond, targetMs, useWind); });
     unique.sort((a, b) => {
-      const rank = f => (f.hot ? 0 : (f.windBad ? 1 : (f.cls === "fit-wait" ? 2 : 3)));
+      const rank = f => (f.hot ? 0 : (f.cls === "fit-wait" ? 1 : (f.windBad ? 2 : 3)));
       return rank(fits[a]) - rank(fits[b]);
     });
 
     grid.innerHTML = unique.map(nm => {
       const fit = fits[nm];
-      const tileCls = fit.hot ? "tile-hot" : (fit.windBad ? "tile-wind" : "tile-dim");
+      const tileCls = fit.hot ? "tile-hot" : (fit.cls === "fit-wait" ? "tile-wait" : (fit.windBad ? "tile-wind" : "tile-dim"));
       return `
         <button type="button" class="fish-photo-tile ${tileCls}" data-fish="${esc(nm)}">
           <div class="fish-photo-img-wrap">
